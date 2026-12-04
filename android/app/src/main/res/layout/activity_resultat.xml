@@ -1,170 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Projet      : Smart-Booking (Groupe 9)
-    Fichier     : layout/activity_resultat.xml
-    Responsable : MAAROUF Qamar
--->
+<!-- Projet : Smart-Booking (Groupe 9) · Écran 4 : résultat de la prédiction -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:background="@color/ivoire">
+<com.google.android.material.appbar.MaterialToolbar
+    android:id="@+id/toolbar"
+    style="@style/BarreOutils" />
+<androidx.core.widget.NestedScrollView
+    android:id="@+id/defilement"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:fillViewport="true">
+<LinearLayout
+    android:id="@+id/contenu"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/marge_ecran"
+    android:paddingTop="@dimen/e16"
+    android:paddingEnd="@dimen/marge_ecran"
+    android:paddingBottom="@dimen/e32"><TextView style="@style/Texte.Titre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/resultat_titre" android:textSize="22sp" />
+<TextView style="@style/Texte.Secondaire" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/resultat_sous_titre" /><com.google.android.material.card.MaterialCardView style="@style/Carte.Grande" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
+<TextView android:id="@+id/tvClient" style="@style/Texte.CarteTitre" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+<TextView android:id="@+id/tvHotelDate" style="@style/Texte.Secondaire" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+<com.emsi.smartbooking.ui.AnneauView android:id="@+id/anneau" android:layout_width="190dp" android:layout_height="190dp" android:layout_marginTop="16dp" />
+<TextView android:id="@+id/tvRisque" style="@style/Badge" android:layout_marginTop="14dp" android:paddingStart="16dp" android:paddingTop="6dp" android:paddingEnd="16dp" android:paddingBottom="6dp" android:textSize="13sp" />
+<TextView style="@style/Texte.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:text="@string/resultat_probabilite" />
+</LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_recommandation" android:orientation="horizontal" android:padding="16dp">
+<ImageView android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/bg_pastille" android:backgroundTint="@color/blanc" android:importantForAccessibility="no" android:padding="9dp" android:src="@drawable/ic_lightbulb" app:tint="@color/or" />
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="14dp" android:layout_weight="1" android:orientation="vertical">
+<TextView style="@style/Texte.CarteTitre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/resultat_recommandation" />
+<TextView android:id="@+id/tvRecommandation" style="@style/Texte.Corps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" />
+</LinearLayout>
+</LinearLayout>
+<com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical">
-
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
-        style="@style/BarreOutils"
-        app:title="@string/resultat_titre" />
-
-    <ScrollView
-        style="@style/Contenu"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <LinearLayout
-                style="@style/Carte"
-                android:gravity="center_horizontal">
-
-                <TextView
-                    android:id="@+id/tvClient"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/texte"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:layout_marginBottom="12dp"
-                    android:text="@string/resultat_probabilite"
-                    android:textColor="@color/texte_secondaire" />
-
-                <!-- Badge : FrameLayout = le rond (déclaré en premier) puis le pourcentage (dessiné au-dessus) -->
-                <FrameLayout
-                    android:layout_width="150dp"
-                    android:layout_height="150dp">
-
-                    <View
-                        android:id="@+id/rondBadge"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@drawable/badge_risque" />
-
-                    <TextView
-                        android:id="@+id/tvPourcentage"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:textSize="34sp"
-                        android:textStyle="bold" />
-                </FrameLayout>
-
-                <TextView
-                    android:id="@+id/tvNiveau"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvSejour"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:textColor="@color/texte_secondaire"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <LinearLayout style="@style/Carte">
-
-                <TextView
-                    style="@style/TitreCarte"
-                    android:text="@string/resultat_conseil" />
-
-                <TextView
-                    android:id="@+id/tvConseil"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/texte"
-                    android:textSize="15sp" />
-            </LinearLayout>
-
-            <LinearLayout style="@style/Carte">
-
-                <TextView
-                    style="@style/TitreCarte"
-                    android:text="@string/resultat_pourquoi" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/resultat_hausse"
-                    android:textColor="@color/risque_eleve"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvRaisonsHausse"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:lineSpacingExtra="3dp"
-                    android:textColor="@color/texte" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/resultat_baisse"
-                    android:textColor="@color/risque_faible"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvRaisonsBaisse"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:lineSpacingExtra="3dp"
-                    android:textColor="@color/texte" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <Button
-                    android:id="@+id/btnNouvelleSaisie"
-                    android:layout_width="0dp"
-                    android:layout_height="54dp"
-                    android:layout_marginEnd="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/btn_nouvelle_saisie"
-                    android:textColor="@color/or"
-                    app:backgroundTint="@color/graphite"
-                    app:cornerRadius="12dp" />
-
-                <Button
-                    android:id="@+id/btnEnregistrer"
-                    android:layout_width="0dp"
-                    android:layout_height="54dp"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:text="@string/btn_enregistrer"
-                    android:textColor="@color/graphite"
-                    app:backgroundTint="@color/or"
-                    app:cornerRadius="12dp" />
-            </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
+<TextView
+    style="@style/TitreCarte"
+    android:text="@string/resultat_raisons_hausse"
+    app:drawableStartCompat="@drawable/ic_trending_up" /><TextView android:id="@+id/tvRaisonsHausse" style="@style/Texte.Corps" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:lineSpacingExtra="6sp" /><TextView style="@style/TitreCarte" android:layout_marginTop="16dp" android:text="@string/resultat_raisons_baisse" app:drawableStartCompat="@drawable/ic_trending_down" /><TextView android:id="@+id/tvRaisonsBaisse" style="@style/Texte.Corps" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:lineSpacingExtra="6sp" /></LinearLayout>
+</com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    style="@style/TitreCarte"
+    android:text="@string/resultat_resume"
+    app:drawableStartCompat="@drawable/ic_list_alt" /><TableLayout android:id="@+id/tableResume" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:stretchColumns="1" /></LinearLayout>
+</com.google.android.material.card.MaterialCardView><com.google.android.material.button.MaterialButton android:layout_height="@dimen/hauteur_bouton" android:id="@+id/btnEnregistrer" android:layout_width="match_parent" android:layout_marginTop="24dp" android:text="@string/resultat_enregistrer" app:icon="@drawable/ic_check_circle" app:iconGravity="textStart" />
+<com.google.android.material.button.MaterialButton android:layout_height="@dimen/hauteur_bouton" android:id="@+id/btnModifier" style="@style/Bouton.Secondaire" android:layout_width="match_parent" android:layout_marginTop="10dp" android:text="@string/resultat_modifier" app:icon="@drawable/ic_edit" app:iconGravity="textStart" />
+<com.google.android.material.button.MaterialButton android:id="@+id/btnNouvelle" style="@style/Bouton.Texte" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="6dp" android:text="@string/resultat_nouvelle" app:icon="@drawable/ic_refresh" app:iconGravity="textStart" /></LinearLayout>
+</androidx.core.widget.NestedScrollView>
 </LinearLayout>

@@ -2,63 +2,54 @@
  * Projet      : Smart-Booking (Groupe 9)
  * Fichier     : StatistiquesActivity.java
  * Responsable : CHEIKH Mahmoud
- * Rôle        : F7 - tableau mensuel par hôtel et par année (réservations, annulations, météo)
+ * Rôle        : Écran 7 - statistiques par hôtel et par année : KPI, graphiques,
+ *               comparaison des hôtels et tableau mensuel (TableLayout) avec la météo
  */
 package com.emsi.smartbooking;
 
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.TableLayout;
 import android.widget.TableRow;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 import androidx.core.content.ContextCompat;
+
+import com.emsi.smartbooking.ui.GraphiqueView;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.Locale;
 
-public class StatistiquesActivity extends AppCompatActivity {
-
-    private static final String[] MOIS_COURTS = {"Janv.", "Févr.", "Mars", "Avr.", "Mai", "Juin",
-            "Juil.", "Août", "Sept.", "Oct.", "Nov.", "Déc."};
+public class StatistiquesActivity extends BaseActivity {
 
     private Spinner spHotel, spAnnee;
     private TableLayout tableMois;
-    private TextView tvTotal;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!session.estOuverte()) return;
         setContentView(R.layout.activity_statistiques);
-
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);   // flèche retour
+        installerToolbar(getString(R.string.stats_titre), getString(R.string.app_name), true);
 
         spHotel = findViewById(R.id.spHotelStats);
         spAnnee = findViewById(R.id.spAnnee);
         tableMois = findViewById(R.id.tableMois);
-        tvTotal = findViewById(R.id.tvTotal);
+        Ui.remplir(spHotel, DashboardActivity.HOTELS);
+        Ui.remplir(spAnnee, DonneesFictives.ANNEES);
 
-        remplir(spHotel, Reservation.HOTELS);
-        remplir(spAnnee, DonneesFictives.ANNEES);
-
-        // Hôtel choisi sur le tableau de bord (0 = tous : on montre le City Hotel)
-        int hotel = getIntent().getIntExtra(DashboardActivity.EXTRA_HOTEL, 0);
-        spHotel.setSelection(hotel == 2 ? 1 : 0);
-        spAnnee.setSelection(1);   // 2016 : la seule année complète
+        if (savedInstanceState == null) {
+            spHotel.setSelection(getIntent().getIntExtra(DashboardActivity.EXTRA_HOTEL, 0));
+            spAnnee.setSelection(1);   // 2016 : la seule année complète
+        }
 
         AdapterView.OnItemSelectedListener ecouteur = new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                afficherTableau();
+                afficher();
             }
 
             @Override
@@ -69,79 +60,88 @@ public class StatistiquesActivity extends AppCompatActivity {
         spAnnee.setOnItemSelectedListener(ecouteur);
     }
 
-    private void remplir(Spinner spinner, String[] valeurs) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, valeurs);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
-    }
+    private void afficher() {
+        int hotel = spHotel.getSelectedItemPosition();
+        int annee = spAnnee.getSelectedItemPosition();
 
-    /** Construit une ligne (TableRow) par mois sous la ligne d'en-tête écrite dans le XML. */
-    private void afficherTableau() {
-        // on garde seulement la ligne d'en-tête (la première)
-        tableMois.removeViews(1, tableMois.getChildCount() - 1);
-
-        String[] mois = DonneesFictives.STATS[spHotel.getSelectedItemPosition()][spAnnee.getSelectedItemPosition()];
-        int totalReservations = 0, totalAnnulations = 0;
-
+        float[] resa = new float[12], taux = new float[12];
+        int total = 0, annulations = 0, moisAvecDonnees = 0;
+        tableMois.removeViews(1, tableMois.getChildCount() - 1);   // garde l'en-tête
         for (int m = 0; m < 12; m++) {
-            String[] v = mois[m].split(",");
-            int reservations = Integer.parseInt(v[0]);
-            int annulations = Integer.parseInt(v[1]);
-
-            TableRow ligne = new TableRow(this);
-            if (m % 2 == 1) ligne.setBackgroundColor(ContextCompat.getColor(this, R.color.fond_ligne));
-            ligne.addView(cellule(MOIS_COURTS[m], Gravity.START));
-            if (reservations == 0) {
-                for (int i = 0; i < 5; i++) ligne.addView(cellule("—", Gravity.CENTER));
-            } else {
-                double taux = 100.0 * annulations / reservations;
-                ligne.addView(cellule(String.valueOf(reservations), Gravity.END));
-                ligne.addView(cellule(String.valueOf(annulations), Gravity.END));
-                TextView tvTaux = cellule(String.format(Locale.FRANCE, "%.0f %%", taux), Gravity.END);
-                tvTaux.setTextColor(ContextCompat.getColor(this,
-                        taux >= 40 ? R.color.risque_eleve : taux >= 30 ? R.color.risque_moyen : R.color.risque_faible));
-                ligne.addView(tvTaux);
-                ligne.addView(cellule(v[2].replace('.', ',') + " °C", Gravity.END));
-                ligne.addView(cellule(v[3] + " %", Gravity.END));
-                totalReservations += reservations;
-                totalAnnulations += annulations;
-            }
-            tableMois.addView(ligne);
+            int[] v = DonneesFictives.mois(hotel, annee, m);
+            resa[m] = v[0];
+            taux[m] = v[0] == 0 ? 0 : 100f * v[1] / v[0];
+            total += v[0];
+            annulations += v[1];
+            if (v[0] > 0) moisAvecDonnees++;
+            ligneTableau(m, v);
         }
 
-        if (totalReservations == 0) {
-            tvTotal.setText("");
-        } else {
-            tvTotal.setText(getString(R.string.stats_total, totalReservations, totalAnnulations,
-                    String.format(Locale.FRANCE, "%.1f", 100.0 * totalAnnulations / totalReservations)));
-        }
+        boolean vide = total == 0;
+        findViewById(R.id.tvAucuneDonnee).setVisibility(vide ? View.VISIBLE : View.GONE);
+        Ui.kpi(findViewById(R.id.kpiTotal), R.drawable.ic_calendar_month, R.color.navy, R.color.or_teinte,
+                String.format(Locale.FRANCE, "%,d", total), getString(R.string.stats_total), DonneesFictives.ANNEES[annee]);
+        Ui.kpi(findViewById(R.id.kpiAnnulations), R.drawable.ic_cancel, R.color.danger, R.color.danger_fond,
+                String.format(Locale.FRANCE, "%,d", annulations), getString(R.string.stats_annulations), "");
+        Ui.kpi(findViewById(R.id.kpiTaux), R.drawable.ic_trending_down, R.color.info, R.color.info_fond,
+                Ui.pourcent(vide ? 0 : 100.0 * annulations / total), getString(R.string.stats_taux), "");
+        Ui.kpi(findViewById(R.id.kpiMoyenne), R.drawable.ic_bar_chart, R.color.succes, R.color.succes_fond,
+                String.format(Locale.FRANCE, "%,d", moisAvecDonnees == 0 ? 0 : total / moisAvecDonnees),
+                getString(R.string.stats_moyenne), moisAvecDonnees + " mois avec données");
+
+        ((TextView) findViewById(R.id.tvGraphResa)).setText(R.string.stats_graph_resa);
+        ((GraphiqueView) findViewById(R.id.graphReservations)).setDonnees(resa, Ui.MOIS_COURTS, true, "");
+        ((TextView) findViewById(R.id.tvGraphTaux)).setText(R.string.stats_graph_taux);
+        ((GraphiqueView) findViewById(R.id.graphTaux)).setDonnees(taux, Ui.MOIS_COURTS, false, " %");
+
+        // Comparaison City / Resort sur l'année choisie
+        ((TextView) findViewById(R.id.tvComparaisonAide)).setText(getString(R.string.stats_comparaison_aide)
+                + " (" + DonneesFictives.ANNEES[annee] + ")");
+        comparer(1, annee, R.id.barreCity, R.id.tvTauxCity, R.color.navy);
+        comparer(2, annee, R.id.barreResort, R.id.tvTauxResort, R.color.or);
     }
 
-    private TextView cellule(String texte, int gravite) {
+    private void comparer(int hotel, int annee, int barreId, int texteId, int couleur) {
+        int t = 0, a = 0;
+        for (int m = 0; m < 12; m++) {
+            int[] v = DonneesFictives.mois(hotel, annee, m);
+            t += v[0];
+            a += v[1];
+        }
+        double taux = t == 0 ? 0 : 100.0 * a / t;
+        LinearProgressIndicator barre = findViewById(barreId);
+        barre.setIndicatorColor(ContextCompat.getColor(this, couleur));
+        barre.setProgress((int) Math.round(taux));
+        ((TextView) findViewById(texteId)).setText(Ui.pourcent(taux));
+    }
+
+    /** Une ligne (TableRow) par mois. */
+    private void ligneTableau(int m, int[] v) {
+        TableRow ligne = new TableRow(this);
+        if (m % 2 == 1) ligne.setBackgroundColor(ContextCompat.getColor(this, R.color.ivoire));
+        ligne.addView(cellule(Ui.MOIS_ABREGES[m], Gravity.START, R.color.texte));
+        if (v[0] == 0) {
+            for (int i = 0; i < 5; i++) ligne.addView(cellule("—", Gravity.CENTER, R.color.texte_discret));
+        } else {
+            double taux = 100.0 * v[1] / v[0];
+            ligne.addView(cellule(String.format(Locale.FRANCE, "%,d", v[0]), Gravity.END, R.color.texte));
+            ligne.addView(cellule(String.format(Locale.FRANCE, "%,d", v[1]), Gravity.END, R.color.texte));
+            ligne.addView(cellule(String.format(Locale.FRANCE, "%.1f %%", taux), Gravity.END,
+                    taux >= 40 ? R.color.danger : taux >= 30 ? R.color.alerte : R.color.succes));
+            ligne.addView(cellule(String.format(Locale.FRANCE, "%.1f °C", v[2] / 10.0), Gravity.END, R.color.texte));
+            ligne.addView(cellule(v[3] + " %", Gravity.END, R.color.texte));
+        }
+        tableMois.addView(ligne);
+    }
+
+    private TextView cellule(String texte, int gravite, int couleur) {
         TextView tv = new TextView(this);
         tv.setText(texte);
         tv.setGravity(gravite);
-        tv.setTextSize(14);
-        tv.setTextColor(ContextCompat.getColor(this, R.color.texte));
-        int marge = (int) (6 * getResources().getDisplayMetrics().density);
-        tv.setPadding(marge, marge, marge, marge);
+        tv.setTextSize(13);
+        tv.setTextColor(ContextCompat.getColor(this, couleur));
+        int p = (int) (10 * getResources().getDisplayMetrics().density);
+        tv.setPadding(p, p, p, p);
         return tv;
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_dashboard, menu);
-        menu.findItem(R.id.menu_statistiques).setVisible(false);   // on y est déjà
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-            return true;
-        }
-        return DashboardActivity.gererMenu(this, item, spHotel.getSelectedItemPosition() + 1)
-                || super.onOptionsItemSelected(item);
     }
 }

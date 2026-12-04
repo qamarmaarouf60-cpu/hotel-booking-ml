@@ -2,149 +2,232 @@
  * Projet      : Smart-Booking (Groupe 9)
  * Fichier     : ReservationsActivity.java
  * Responsable : MOUNTASSIR Ikram
- * Rôle        : F5 - liste des réservations, filtre par risque, PopupMenu, cycle de vie
+ * Rôle        : Écran 5 - liste des réservations : recherche, filtres (risque, hôtel, statut, date),
+ *               clic = détail, appui long = PopupMenu (détails, confirmer, annuler, supprimer)
  */
 package com.emsi.smartbooking;
 
+import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Log;
-import android.view.Menu;
-import android.view.MenuItem;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
+import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.PopupMenu;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat;
+import com.emsi.smartbooking.data.ReservationRepository;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Locale;
 
-public class ReservationsActivity extends AppCompatActivity {
+public class ReservationsActivity extends BaseActivity {
 
-    private static final String TAG = "CYCLE_RESERVATIONS";
-    private static final String[] FILTRES = {"Tous", "Faible", "Moyen", "Élevé"};
+    public static final String EXTRA_RISQUE = "risque";
+    public static final String EXTRA_STATUT = "statut";
+    public static final String EXTRA_NOUVELLE = "nouvelle";
 
-    private final ArrayList<Reservation> affichees = new ArrayList<>();
-    private ArrayAdapter<Reservation> adapter;
-    private Spinner spFiltre;
-    private TextView tvCompteur;
-    private int hotel;
+    private static final String[] PERIODES = {"Toutes les dates", "Aujourd'hui", "Cette semaine", "Ce mois-ci", "Date précise…"};
+    private static final String[] STATUTS = {"Tous les statuts", Statut.EN_ATTENTE, Statut.CONFIRMEE, Statut.ANNULEE, Statut.TERMINEE};
+
+    private final ArrayList<Reservation> liste = new ArrayList<>();
+    private ReservationAdapter adapter;
+    private ReservationRepository depot;
+    private EditText etRecherche;
+    private RadioGroup rgRisque;
+    private TextView tvResume;
+
+    // Filtres (gardés lors de la rotation)
+    private int hotel, statut, periode;
+    private String dateIso = "", dateAffichee = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!session.estOuverte()) return;
         setContentView(R.layout.activity_reservations);
-        Log.d(TAG, "onCreate");
+        installerToolbar(getString(R.string.reservations_titre), getString(R.string.reservations_sous_titre), true);
+        depot = new ReservationRepository(this);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        etRecherche = findViewById(R.id.etRecherche);
+        rgRisque = findViewById(R.id.rgRisque);
+        tvResume = findViewById(R.id.tvResume);
+        ListView lv = findViewById(R.id.listeReservations);
 
-        // Données reçues du tableau de bord
-        hotel = getIntent().getIntExtra(DashboardActivity.EXTRA_HOTEL, 0);
-        String risque = getIntent().getStringExtra(DashboardActivity.EXTRA_RISQUE);
-        toolbar.setSubtitle(DashboardActivity.CHOIX_HOTELS[hotel]);
+        // ListView + ArrayAdapter + ArrayList
+        adapter = new ReservationAdapter(this, liste);
+        lv.addFooterView(LayoutInflater.from(this).inflate(R.layout.pied_liste, lv, false), null, false);
+        lv.setAdapter(adapter);
 
-        tvCompteur = findViewById(R.id.tvCompteur);
-        spFiltre = findViewById(R.id.spFiltre);
-        ListView listReservations = findViewById(R.id.listReservations);
-        listReservations.setEmptyView(findViewById(R.id.tvVide));
-
-        // Spinner du filtre par niveau de risque
-        ArrayAdapter<String> adapterFiltre = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, FILTRES);
-        adapterFiltre.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spFiltre.setAdapter(adapterFiltre);
-        if (savedInstanceState == null && risque != null) {
-            for (int i = 0; i < FILTRES.length; i++) {
-                if (FILTRES[i].equals(risque)) spFiltre.setSelection(i);
-            }
+        if (savedInstanceState != null) {
+            hotel = savedInstanceState.getInt("hotel");
+            statut = savedInstanceState.getInt("statut");
+            periode = savedInstanceState.getInt("periode");
+            dateIso = savedInstanceState.getString("dateIso", "");
+            dateAffichee = savedInstanceState.getString("dateAffichee", "");
+        } else {
+            // Filtres reçus du tableau de bord (getIntExtra / getStringExtra)
+            hotel = getIntent().getIntExtra(DashboardActivity.EXTRA_HOTEL, 0);
+            String risque = getIntent().getStringExtra(EXTRA_RISQUE);
+            if (Risque.ELEVE.equals(risque)) rgRisque.check(R.id.rbEleve);
+            else if (Risque.MOYEN.equals(risque)) rgRisque.check(R.id.rbMoyen);
+            else if (Risque.FAIBLE.equals(risque)) rgRisque.check(R.id.rbFaible);
+            String s = getIntent().getStringExtra(EXTRA_STATUT);
+            for (int i = 1; i < STATUTS.length; i++) if (STATUTS[i].equals(s)) statut = i;
         }
-        spFiltre.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+
+        rgRisque.setOnCheckedChangeListener((g, id) -> charger());
+        etRecherche.addTextChangedListener(new TextWatcher() {
             @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                actualiser();
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {
             }
 
             @Override
-            public void onNothingSelected(AdapterView<?> parent) {
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+                charger();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
             }
         });
+        findViewById(R.id.btnFiltres).setOnClickListener(v -> ouvrirFiltres());
+        findViewById(R.id.btnEffacer).setOnClickListener(v -> effacerFiltres());
+        findViewById(R.id.btnEffacerVide).setOnClickListener(v -> effacerFiltres());
 
-        // ListView + ArrayAdapter : deux lignes par réservation (simple_list_item_2)
-        adapter = new ArrayAdapter<Reservation>(this, android.R.layout.simple_list_item_2, android.R.id.text1, affichees) {
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                View ligne = super.getView(position, convertView, parent);
-                Reservation r = affichees.get(position);
-                TextView text1 = ligne.findViewById(android.R.id.text1);
-                TextView text2 = ligne.findViewById(android.R.id.text2);
-                text1.setText(getString(R.string.resa_ligne1, r.id, r.nomClient, r.pourcentage()));
-                text2.setText(getString(R.string.resa_ligne2, Reservation.HOTELS[r.hotel].split(" \\(")[0],
-                        r.dateArrivee, r.niveau().toLowerCase(java.util.Locale.FRANCE), r.statut));
-                text1.setTextColor(couleur(r));
-                return ligne;
-            }
-        };
-        listReservations.setAdapter(adapter);
-
-        // Clic : ouvrir le détail
-        listReservations.setOnItemClickListener((parent, view, position, id) ->
-                ouvrirDetail(affichees.get(position)));
-
-        // Appui long : PopupMenu (Voir le détail, Marquer confirmée, Supprimer)
-        listReservations.setOnItemLongClickListener((parent, view, position, id) -> {
-            afficherPopup(view, affichees.get(position));
+        lv.setOnItemClickListener((parent, view, position, id) -> ouvrirDetail(liste.get(position).id));
+        lv.setOnItemLongClickListener((parent, view, position, id) -> {
+            menuContextuel(view, liste.get(position));
             return true;
         });
 
-        // Arrivée depuis ResultatActivity après un enregistrement
-        int nouvelId = getIntent().getIntExtra(ResultatActivity.EXTRA_BOOKING_ID, -1);
-        if (nouvelId != -1 && savedInstanceState == null) {
-            Toast.makeText(this, getString(R.string.resa_ajoutee, nouvelId), Toast.LENGTH_SHORT).show();
+        int nouvelle = getIntent().getIntExtra(EXTRA_NOUVELLE, -1);
+        if (savedInstanceState == null && nouvelle != -1) {
+            lv.post(() -> {
+                for (int i = 0; i < liste.size(); i++) if (liste.get(i).id == nouvelle) lv.setSelection(i);
+            });
         }
     }
 
-    private int couleur(Reservation r) {
-        if (r.statut.equals(Reservation.ANNULEE)) return ContextCompat.getColor(this, R.color.texte_secondaire);
-        if (r.niveau().equals("Élevé")) return ContextCompat.getColor(this, R.color.risque_eleve);
-        if (r.niveau().equals("Moyen")) return ContextCompat.getColor(this, R.color.risque_moyen);
-        return ContextCompat.getColor(this, R.color.risque_faible);
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putInt("hotel", hotel);
+        out.putInt("statut", statut);
+        out.putInt("periode", periode);
+        out.putString("dateIso", dateIso);
+        out.putString("dateAffichee", dateAffichee);
     }
 
-    /** Recalcule la liste affichée puis rafraîchit l'écran. */
-    private void actualiser() {
-        affichees.clear();
-        affichees.addAll(DonneesFictives.filtrer(hotel, FILTRES[spFiltre.getSelectedItemPosition()]));
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (adapter != null) charger();    // un statut a pu changer dans le détail
+    }
+
+    private String risqueChoisi() {
+        int id = rgRisque.getCheckedRadioButtonId();
+        if (id == R.id.rbFaible) return Risque.FAIBLE;
+        if (id == R.id.rbMoyen) return Risque.MOYEN;
+        if (id == R.id.rbEleve) return Risque.ELEVE;
+        return null;
+    }
+
+    /** Recharge la liste avec la recherche et les filtres, puis notifyDataSetChanged(). */
+    private void charger() {
+        liste.clear();
+        liste.addAll(depot.filtrer(etRecherche.getText().toString(), hotel, risqueChoisi(),
+                statut == 0 ? null : STATUTS[statut], periode, dateIso));
         adapter.notifyDataSetChanged();
-        tvCompteur.setText(getString(R.string.resa_compteur, affichees.size()));
+
+        ArrayList<String> actifs = new ArrayList<>();
+        if (hotel != 0) actifs.add(DashboardActivity.HOTELS[hotel]);
+        if (statut != 0) actifs.add(STATUTS[statut]);
+        if (periode != 0) actifs.add(periode == ReservationRepository.DATE_PRECISE ? dateAffichee : PERIODES[periode]);
+        String resume = getString(R.string.reservations_nombre, liste.size());
+        if (!actifs.isEmpty()) resume += " · " + String.join(", ", actifs);
+        tvResume.setText(resume);
+        if (getSupportActionBar() != null) getSupportActionBar().setSubtitle(getString(R.string.reservations_nombre, liste.size()));
+
+        boolean filtre = !actifs.isEmpty() || risqueChoisi() != null || etRecherche.length() > 0;
+        findViewById(R.id.btnEffacer).setVisibility(filtre ? View.VISIBLE : View.GONE);
+        findViewById(R.id.pointFiltres).setVisibility(actifs.isEmpty() ? View.GONE : View.VISIBLE);
+        findViewById(R.id.vueVide).setVisibility(liste.isEmpty() ? View.VISIBLE : View.GONE);
+        findViewById(R.id.listeReservations).setVisibility(liste.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    private void ouvrirDetail(Reservation r) {
-        Intent intent = new Intent(ReservationsActivity.this, DetailReservationActivity.class);
-        intent.putExtra(ResultatActivity.EXTRA_BOOKING_ID, r.id);
-        startActivity(intent);
+    private void effacerFiltres() {
+        hotel = 0;
+        statut = 0;
+        periode = 0;
+        dateIso = "";
+        etRecherche.setText("");
+        rgRisque.check(R.id.rbTous);
+        charger();
     }
 
-    private void afficherPopup(View ancre, Reservation r) {
+    private void ouvrirFiltres() {
+        View v = LayoutInflater.from(this).inflate(R.layout.dialogue_filtres, null);
+        Spinner spHotel = v.findViewById(R.id.spFiltreHotel);
+        Spinner spStatut = v.findViewById(R.id.spFiltreStatut);
+        Spinner spDate = v.findViewById(R.id.spFiltreDate);
+        Ui.remplir(spHotel, DashboardActivity.HOTELS);
+        Ui.remplir(spStatut, STATUTS);
+        Ui.remplir(spDate, PERIODES);
+        spHotel.setSelection(hotel);
+        spStatut.setSelection(statut);
+        spDate.setSelection(periode);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.reservations_filtres)
+                .setView(v)
+                .setNegativeButton(R.string.annuler, null)
+                .setPositiveButton(R.string.filtre_appliquer, (d, w) -> {
+                    hotel = spHotel.getSelectedItemPosition();
+                    statut = spStatut.getSelectedItemPosition();
+                    int p = spDate.getSelectedItemPosition();
+                    if (p == ReservationRepository.DATE_PRECISE) {
+                        choisirDate();
+                    } else {
+                        periode = p;
+                        charger();
+                    }
+                })
+                .show();
+    }
+
+    private void choisirDate() {
+        Calendar c = Calendar.getInstance();
+        new DatePickerDialog(this, (vue, a, m, j) -> {
+            periode = ReservationRepository.DATE_PRECISE;
+            dateIso = String.format(Locale.FRANCE, "%04d-%02d-%02d", a, m + 1, j);
+            dateAffichee = String.format(Locale.FRANCE, "%02d/%02d/%04d", j, m + 1, a);
+            charger();
+        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    /** Appui long : PopupMenu. */
+    private void menuContextuel(View ancre, Reservation r) {
         PopupMenu popup = new PopupMenu(this, ancre);
         popup.getMenuInflater().inflate(R.menu.popup_reservation, popup.getMenu());
+        popup.getMenu().findItem(R.id.popup_confirmer).setVisible(!Statut.CONFIRMEE.equals(r.statut));
+        popup.getMenu().findItem(R.id.popup_annuler).setVisible(!Statut.ANNULEE.equals(r.statut));
         popup.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
-            if (id == R.id.popup_detail) {
-                ouvrirDetail(r);
+            if (id == R.id.popup_details) {
+                ouvrirDetail(r.id);
             } else if (id == R.id.popup_confirmer) {
-                r.statut = Reservation.CONFIRMEE;
-                actualiser();
-                Toast.makeText(this, getString(R.string.resa_confirmee, r.nomClient), Toast.LENGTH_SHORT).show();
+                changerStatut(r, Statut.CONFIRMEE);
+            } else if (id == R.id.popup_annuler) {
+                changerStatut(r, Statut.ANNULEE);
             } else if (id == R.id.popup_supprimer) {
                 confirmerSuppression(r);
             }
@@ -153,66 +236,28 @@ public class ReservationsActivity extends AppCompatActivity {
         popup.show();
     }
 
+    private void changerStatut(Reservation r, String nouveau) {
+        depot.changerStatut(r.id, nouveau);
+        Toast.makeText(this, getString(R.string.statut_modifie, nouveau), Toast.LENGTH_SHORT).show();
+        charger();
+    }
+
     private void confirmerSuppression(Reservation r) {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.resa_supprimer_titre)
-                .setMessage(getString(R.string.resa_supprimer_question, r.id, r.nomClient))
-                .setPositiveButton(R.string.oui, (dialog, which) -> {
-                    DonneesFictives.supprimer(r.id);
-                    actualiser();
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.supprimer_titre)
+                .setMessage(getString(R.string.supprimer_message, r.numero()))
+                .setNegativeButton(R.string.annuler, null)
+                .setPositiveButton(R.string.supprimer, (d, w) -> {
+                    depot.supprimer(r.id);
+                    Toast.makeText(this, R.string.reservation_supprimee, Toast.LENGTH_SHORT).show();
+                    charger();
                 })
-                .setNegativeButton(R.string.non, null)
                 .show();
     }
 
-    // ---------- Cycle de vie (Logcat, filtre : CYCLE_RESERVATIONS) ----------
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        Log.d(TAG, "onStart");
-    }
-
-    /** Au retour du détail, le statut a pu changer : on actualise la liste. */
-    @Override
-    protected void onResume() {
-        super.onResume();
-        Log.d(TAG, "onResume");
-        actualiser();
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        Log.d(TAG, "onPause");
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        Log.d(TAG, "onStop");
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        Log.d(TAG, "onDestroy");
-    }
-
-    // ---------- Menu d'options ----------
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_dashboard, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-            return true;
-        }
-        return DashboardActivity.gererMenu(this, item, hotel) || super.onOptionsItemSelected(item);
+    private void ouvrirDetail(int id) {
+        Intent i = new Intent(this, DetailReservationActivity.class);
+        i.putExtra(Reservation.EXTRA_ID, id);
+        startActivity(i);
     }
 }

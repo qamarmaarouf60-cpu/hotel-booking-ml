@@ -2,136 +2,170 @@
  * Projet      : Smart-Booking (Groupe 9)
  * Fichier     : PredictionActivity.java
  * Responsable : MAAROUF Qamar
- * Rôle        : F3 - formulaire de saisie d'une réservation avant la prédiction
+ * Rôle        : Écran 3 - formulaire d'une réservation, puis calcul du risque par le modèle ML
  */
 package com.emsi.smartbooking;
 
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
+import android.view.View;
 import android.widget.CheckBox;
-import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Calendar;
 import java.util.Locale;
 
-public class PredictionActivity extends AppCompatActivity {
+public class PredictionActivity extends BaseActivity {
 
-    private EditText etNom, etNuitsSemaine, etNuitsWeekend, etAdultes, etEnfants, etPrix;
-    private Spinner spHotel, spSegment, spPays, spDemandes;
+    private TextInputLayout tilNom, tilDate, tilNuitsSemaine, tilNuitsWeekend, tilPrix, tilAdultes, tilEnfants;
+    private TextInputEditText etNom, etDate, etNuitsSemaine, etNuitsWeekend, etPrix, etAdultes, etEnfants;
+    private Spinner spHotel, spDemandes, spSegment, spPays;
+    private CheckBox cbFidele, cbDejaAnnule, cbParking;
     private RadioGroup rgDepot;
-    private CheckBox cbFidele, cbParking, cbDejaAnnule;
-    private Button btnDate;
+    private MaterialButton btnPredire;
+    private ProgressBar chargement;
 
-    // Date d'arrivée choisie (-1 = pas encore choisie)
+    // Date d'arrivée choisie (gardée lors de la rotation de l'écran)
     private int annee = -1, mois, jour;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!session.estOuverte()) return;
         setContentView(R.layout.activity_prediction);
+        installerToolbar(getString(R.string.prediction_titre), getString(R.string.app_name), true);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-
+        tilNom = findViewById(R.id.tilNom);
+        tilDate = findViewById(R.id.tilDate);
+        tilNuitsSemaine = findViewById(R.id.tilNuitsSemaine);
+        tilNuitsWeekend = findViewById(R.id.tilNuitsWeekend);
+        tilPrix = findViewById(R.id.tilPrix);
+        tilAdultes = findViewById(R.id.tilAdultes);
+        tilEnfants = findViewById(R.id.tilEnfants);
         etNom = findViewById(R.id.etNom);
+        etDate = findViewById(R.id.etDate);
         etNuitsSemaine = findViewById(R.id.etNuitsSemaine);
         etNuitsWeekend = findViewById(R.id.etNuitsWeekend);
+        etPrix = findViewById(R.id.etPrix);
         etAdultes = findViewById(R.id.etAdultes);
         etEnfants = findViewById(R.id.etEnfants);
-        etPrix = findViewById(R.id.etPrix);
         spHotel = findViewById(R.id.spHotel);
+        spDemandes = findViewById(R.id.spDemandes);
         spSegment = findViewById(R.id.spSegment);
         spPays = findViewById(R.id.spPays);
-        spDemandes = findViewById(R.id.spDemandes);
-        rgDepot = findViewById(R.id.rgDepot);
         cbFidele = findViewById(R.id.cbFidele);
-        cbParking = findViewById(R.id.cbParking);
         cbDejaAnnule = findViewById(R.id.cbDejaAnnule);
-        btnDate = findViewById(R.id.btnDate);
+        cbParking = findViewById(R.id.cbParking);
+        rgDepot = findViewById(R.id.rgDepot);
+        btnPredire = findViewById(R.id.btnPredire);
+        chargement = findViewById(R.id.chargement);
 
-        remplir(spHotel, Reservation.HOTELS);
-        remplir(spSegment, Reservation.SEGMENTS);
-        remplir(spPays, Reservation.PAYS);
-        remplir(spDemandes, Reservation.DEMANDES);
+        // Spinners : mêmes choix et même ordre que les coefficients du Modele
+        Ui.remplir(spHotel, Reservation.HOTELS);
+        Ui.remplir(spDemandes, Reservation.DEMANDES);
+        Ui.remplir(spSegment, Reservation.SEGMENTS);
+        Ui.remplir(spPays, Reservation.PAYS);
 
-        // Hôtel choisi sur le tableau de bord (1 = City, 2 = Resort, 0 = tous)
+        // Hôtel choisi sur le tableau de bord (getIntExtra)
         int hotel = getIntent().getIntExtra(DashboardActivity.EXTRA_HOTEL, 0);
-        spHotel.setSelection(hotel == 2 ? 1 : 0);
+        if (savedInstanceState == null && hotel == 2) spHotel.setSelection(1);
 
-        btnDate.setOnClickListener(v -> choisirDate());
-        Button btnPredire = findViewById(R.id.btnPredire);
+        if (savedInstanceState != null) {
+            annee = savedInstanceState.getInt("annee", -1);
+            mois = savedInstanceState.getInt("mois");
+            jour = savedInstanceState.getInt("jour");
+        } else {
+            etAdultes.setText("2");
+            etEnfants.setText("0");
+            etNuitsSemaine.setText("2");
+            etNuitsWeekend.setText("1");
+        }
+
+        Ui.effacerErreurs(this, R.id.tilNom, R.id.tilDate, R.id.tilNuitsSemaine, R.id.tilNuitsWeekend, R.id.tilPrix, R.id.tilAdultes, R.id.tilEnfants);
+        etDate.setOnClickListener(v -> choisirDate());
+        tilDate.setEndIconOnClickListener(v -> choisirDate());
         btnPredire.setOnClickListener(v -> predire());
     }
 
-    private void remplir(Spinner spinner, String[] valeurs) {
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, valeurs);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        spinner.setAdapter(adapter);
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt("annee", annee);
+        outState.putInt("mois", mois);
+        outState.putInt("jour", jour);
     }
 
-    /** DatePickerDialog : on ne peut pas choisir une date passée. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        attente(false);    // retour depuis « Modifier » : le bouton redevient actif
+    }
+
     private void choisirDate() {
         Calendar c = Calendar.getInstance();
-        DatePickerDialog dialog = new DatePickerDialog(this, (view, a, m, j) -> {
-            annee = a;
-            mois = m;
-            jour = j;
-            btnDate.setText(String.format(Locale.FRANCE, "%02d/%02d/%d", j, m + 1, a));
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
-        dialog.getDatePicker().setMinDate(c.getTimeInMillis());
-        dialog.show();
+        int a = annee == -1 ? c.get(Calendar.YEAR) : annee;
+        int m = annee == -1 ? c.get(Calendar.MONTH) : mois;
+        int j = annee == -1 ? c.get(Calendar.DAY_OF_MONTH) : jour;
+        DatePickerDialog dialogue = new DatePickerDialog(this, (vue, an, mo, jo) -> {
+            annee = an;
+            mois = mo;
+            jour = jo;
+            etDate.setText(String.format(Locale.FRANCE, "%02d/%02d/%04d", jo, mo + 1, an));
+            tilDate.setError(null);
+        }, a, m, j);
+        dialogue.getDatePicker().setMinDate(c.getTimeInMillis() - 1000);   // pas de date passée
+        dialogue.show();
     }
 
     private void predire() {
-        // 1. Contrôle des champs
-        String nom = etNom.getText().toString().trim();
-        if (nom.isEmpty()) {
-            etNom.setError(getString(R.string.prediction_erreur_nom));
-            return;
+        boolean ok = true;
+        String nom = LoginActivity.texte(etNom);
+        ok &= erreur(tilNom, nom.length() < 2 ? getString(R.string.erreur_obligatoire) : null);
+        ok &= erreur(tilDate, annee == -1 ? getString(R.string.erreur_date) : null);
+        Integer semaine = entier(tilNuitsSemaine, etNuitsSemaine, 0, 60);
+        Integer weekend = entier(tilNuitsWeekend, etNuitsWeekend, 0, 30);
+        Integer adultes = entier(tilAdultes, etAdultes, 0, 10);
+        Integer enfants = entier(tilEnfants, etEnfants, 0, 10);
+        ok &= semaine != null && weekend != null && adultes != null && enfants != null;
+        if (semaine != null && weekend != null && semaine + weekend == 0) {
+            tilNuitsSemaine.setError(getString(R.string.erreur_nuits));
+            ok = false;
         }
-        if (annee == -1) {
-            Toast.makeText(this, R.string.prediction_erreur_date, Toast.LENGTH_SHORT).show();
-            return;
+        if (adultes != null && adultes == 0) {
+            tilAdultes.setError(getString(R.string.erreur_adultes));
+            ok = false;
         }
-        Reservation r = new Reservation();
+        double prix = -1;
         try {
-            r.nuitsSemaine = Integer.parseInt(etNuitsSemaine.getText().toString());
-            r.nuitsWeekend = Integer.parseInt(etNuitsWeekend.getText().toString());
-            r.adultes = Integer.parseInt(etAdultes.getText().toString());
-            r.enfants = Integer.parseInt(etEnfants.getText().toString());
-            r.prix = Double.parseDouble(etPrix.getText().toString());
-        } catch (NumberFormatException e) {
-            // champ vide, ou un prix écrit "." par exemple
-            Toast.makeText(this, R.string.prediction_erreur_nombre, Toast.LENGTH_SHORT).show();
-            return;
+            prix = Double.parseDouble(LoginActivity.texte(etPrix).replace(',', '.'));
+        } catch (NumberFormatException ignore) {
+            // reste à -1 : erreur affichée juste après
         }
-        if (r.nuits() == 0) {
-            Toast.makeText(this, R.string.prediction_erreur_nuits, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        if (r.adultes + r.enfants == 0) {
-            Toast.makeText(this, R.string.prediction_erreur_personnes, Toast.LENGTH_SHORT).show();
+        ok &= erreur(tilPrix, prix < 1 || prix > 1000 ? getString(R.string.erreur_prix) : null);
+        if (!ok) {
+            Toast.makeText(this, R.string.erreur_formulaire, Toast.LENGTH_SHORT).show();
             return;
         }
 
-        // 2. Les autres informations
+        Reservation r = new Reservation();
         r.nomClient = nom;
         r.hotel = spHotel.getSelectedItemPosition();
-        r.dateArrivee = btnDate.getText().toString();
+        r.dateArrivee = LoginActivity.texte(etDate);
         r.mois = mois;
         r.delai = joursAvant(annee, mois, jour);
+        r.nuitsSemaine = semaine;
+        r.nuitsWeekend = weekend;
+        r.adultes = adultes;
+        r.enfants = enfants;
+        r.prix = prix;
         int idDepot = rgDepot.getCheckedRadioButtonId();
         r.depot = idDepot == R.id.rbNonRemboursable ? 1 : idDepot == R.id.rbRemboursable ? 2 : 0;
         r.segment = spSegment.getSelectedItemPosition();
@@ -141,10 +175,36 @@ public class PredictionActivity extends AppCompatActivity {
         r.parking = cbParking.isChecked();
         r.dejaAnnule = cbDejaAnnule.isChecked();
 
-        // 3. Ouvrir le résultat avec toutes les données (plusieurs putExtra)
-        Intent intent = new Intent(PredictionActivity.this, ResultatActivity.class);
-        r.versIntent(intent);
+        // Bouton désactivé pendant le calcul : pas de double envoi
+        attente(true);
+        Intent intent = new Intent(this, ResultatActivity.class);
+        r.versIntent(intent);           // putExtra de chaque information ; le Résultat appelle le Modele
         startActivity(intent);
+    }
+
+    /** Lit un entier entre min et max, sinon affiche l'erreur et renvoie null. */
+    private Integer entier(TextInputLayout til, TextInputEditText et, int min, int max) {
+        try {
+            int v = Integer.parseInt(LoginActivity.texte(et));
+            if (v < min || v > max) throw new NumberFormatException();
+            til.setError(null);
+            return v;
+        } catch (NumberFormatException e) {
+            til.setError(getString(R.string.erreur_nombre));
+            return null;
+        }
+    }
+
+    private boolean erreur(TextInputLayout til, String message) {
+        til.setError(message);
+        return message == null;
+    }
+
+    private void attente(boolean oui) {
+        btnPredire.setEnabled(!oui);
+        btnPredire.setText(oui ? "" : getString(R.string.prediction_bouton));
+        if (oui) btnPredire.setIcon(null); else btnPredire.setIconResource(R.drawable.ic_insights);
+        chargement.setVisibility(oui ? View.VISIBLE : View.GONE);
     }
 
     /** Nombre de jours entre aujourd'hui et la date d'arrivée (le « lead_time » du dataset). */
@@ -154,21 +214,5 @@ public class PredictionActivity extends AppCompatActivity {
         arrivee.set(a, m, j);
         long ms = arrivee.getTimeInMillis() - aujourdhui.getTimeInMillis();
         return (int) Math.max(0, Math.round(ms / 86400000.0));
-    }
-
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_dashboard, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-            return true;
-        }
-        return DashboardActivity.gererMenu(this, item, spHotel.getSelectedItemPosition() + 1)
-                || super.onOptionsItemSelected(item);
     }
 }

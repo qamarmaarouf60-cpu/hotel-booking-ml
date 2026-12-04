@@ -1,87 +1,72 @@
-# Smart-Booking : application Android (Partie 1 : frontend)
+# Smart-Booking : application Android d'administration (Partie 1 : frontend)
 
-**Smart-Booking** est une application mobile de gestion et de prédiction des réservations hôtelières. Elle aide le réceptionniste ou le gestionnaire d'un hôtel à repérer les réservations qui risquent d'être annulées, et à agir avant : rappel du client, confirmation, liste d'attente.
+**Smart-Booking** aide les administrateurs d'un hôtel à suivre leurs réservations et à repérer celles qui risquent d'être annulées, grâce à un modèle de Machine Learning. Cette version 2.0 est l'espace **administrateur** (la partie client viendra plus tard).
 
 Projet EMSI 4IIR, 2026-2027 · Module Développement Mobile · **Groupe 9** : CHEIKH Mahmoud, MAAROUF Qamar, MOUNTASSIR Ikram.
 
 ## Télécharger l'application
 
-**[apk/SmartBooking-v1.0.apk](apk/SmartBooking-v1.0.apk)** : à installer sur un téléphone Android 7.0 ou plus récent (autoriser l'installation depuis des sources inconnues).
+**[apk/SmartBooking-v2.0.apk](apk/SmartBooking-v2.0.apk)** : Android 7.0 ou plus récent (autoriser l'installation depuis des sources inconnues).
 
-Comptes de démonstration :
-
-| Identifiant | Mot de passe |
-|---|---|
-| `reception` | `hotel2026` |
-| `gestionnaire` | `smart2026` |
+Compte créé au premier lancement : **`admin@cityhotel.com`** (ou `admin`) · mot de passe **`Admin2026`**.
+Le mot de passe est enregistré haché (PBKDF2 + sel), jamais en clair.
 
 ## Aperçu
 
 | Connexion | Tableau de bord | Prédiction | Résultat |
 |---|---|---|---|
-| ![Connexion](docs/screenshots/01_login_vide.png) | ![Tableau de bord](docs/screenshots/03_dashboard.png) | ![Prédiction](docs/screenshots/08_prediction_rempli.png) | ![Résultat](docs/screenshots/09_resultat.png) |
+| ![Connexion](docs/screenshots/01_login.png) | ![Tableau de bord](docs/screenshots/06_dashboard.png) | ![Prédiction](docs/screenshots/09_prediction_rempli.png) | ![Résultat](docs/screenshots/10_resultat.png) |
 
-| Réservations | Détail | Statistiques |
-|---|---|---|
-| ![Réservations](docs/screenshots/11_reservations.png) | ![Détail](docs/screenshots/14_detail.png) | ![Statistiques](docs/screenshots/15_statistiques.png) |
+| Réservations | Détail | Statistiques | Nouvel administrateur |
+|---|---|---|---|
+| ![Réservations](docs/screenshots/11_reservations.png) | ![Détail](docs/screenshots/14_detail.png) | ![Statistiques](docs/screenshots/15_statistiques.png) | ![Inscription](docs/screenshots/03_inscription_vide.png) |
 
-## Les 7 activités
+## Les écrans
 
 | | Activité | Rôle | Responsable |
 |---|---|---|---|
-| F1 | `LoginActivity` | Connexion, « Se souvenir de moi » | CHEIKH Mahmoud |
-| F2 | `DashboardActivity` | Indicateurs par hôtel, Toolbar et menu d'options (Statistiques, À propos, Déconnexion) | CHEIKH Mahmoud |
-| F3 | `PredictionActivity` | Formulaire de la réservation, DatePickerDialog, RadioButton, Spinner, CheckBox | MAAROUF Qamar |
-| F4 | `ResultatActivity` | Probabilité d'annulation, badge de risque (FrameLayout), recommandation, enregistrement avec AlertDialog | MAAROUF Qamar |
-| F5 | `ReservationsActivity` | ListView + ArrayAdapter, filtre par risque, PopupMenu, suppression, cycle de vie | MOUNTASSIR Ikram |
-| F6 | `DetailReservationActivity` | Détail (TableLayout), changement de statut, rappel avec DatePicker et TimePicker | MOUNTASSIR Ikram |
-| F7 | `StatistiquesActivity` | Tableau mensuel par hôtel et par année : réservations, annulations, météo | CHEIKH Mahmoud |
+| 1 | `LoginActivity` | Connexion (e-mail ou identifiant), afficher / masquer le mot de passe, « Se souvenir de moi », chargement | CHEIKH Mahmoud |
+| + | `RegisterActivity` | **Ajouter un administrateur** depuis la connexion ; la création est validée par un administrateur existant | CHEIKH Mahmoud |
+| 2 | `DashboardActivity` | Sélecteur d'hôtel, 4 KPI + en attente, graphique des réservations, graphique des annulations, réservations à surveiller, prochaines arrivées, actions rapides, notifications, profil (changer le mot de passe) | CHEIKH Mahmoud |
+| 3 | `PredictionActivity` | Formulaire en 6 cartes : client, hôtel (Spinner, DatePickerDialog), séjour, voyageurs (CheckBox), dépôt (RadioButton), marché ; validation de chaque champ | MAAROUF Qamar |
+| 4 | `ResultatActivity` | Indicateur circulaire de la probabilité, badge de risque, recommandation, raisons du modèle, résumé (TableLayout), enregistrement avec AlertDialog | MAAROUF Qamar |
+| 5 | `ReservationsActivity` | ListView + ArrayAdapter, recherche, filtres (risque, hôtel, statut, date), PopupMenu (détails, confirmer, annuler, supprimer), état vide | MOUNTASSIR Ikram |
+| 6 | `DetailReservationActivity` | Aperçu, prédiction, hôtel, informations, changement de statut (Spinner), rappel client (DatePicker + TimePicker) | MOUNTASSIR Ikram |
+| 7 | `StatistiquesActivity` | Filtres hôtel / année, 4 KPI, histogramme mensuel, courbe du taux d'annulation, comparaison des hôtels, tableau mensuel avec la météo (TableLayout) | CHEIKH Mahmoud |
 
-Classes complémentaires : `Reservation.java` et `DonneesFictives.java` (MOUNTASSIR Ikram), `Modele.java` (CHEIKH Mahmoud). Ressources communes (thème, couleurs, textes, formes) : MAAROUF Qamar. Chaque fichier Java et XML commence par un commentaire d'en-tête avec le nom de son responsable.
+Chaque fichier Java et XML commence par un en-tête avec son responsable.
 
-## Navigation
+## Organisation du code
 
-| De | Action | Vers | Données transmises |
-|---|---|---|---|
-| Login | Se connecter | Dashboard | `putExtra("username")` |
-| Dashboard | Nouvelle prédiction | Prediction | `putExtra("hotel")` |
-| Dashboard | Réservations / case « à risque élevé » | Reservations | `putExtra("hotel")`, `putExtra("risque")` |
-| Dashboard | Menu → Statistiques | Statistiques | `putExtra("hotel")` |
-| Prediction | Prédire | Resultat | les informations de la réservation (plusieurs `putExtra`) |
-| Resultat | Enregistrer → Oui | Reservations | `putExtra("booking_id")` |
-| Reservations | Clic ou « Voir le détail » | Detail | `putExtra("booking_id")` |
-| Toutes sauf Login | Menu → Déconnexion → Oui | Login | pile d'activités vidée (`FLAG_ACTIVITY_CLEAR_TASK`) |
+```
+com.emsi.smartbooking
+├── LoginActivity, RegisterActivity, DashboardActivity, PredictionActivity,
+│   ResultatActivity, ReservationsActivity, DetailReservationActivity, StatistiquesActivity
+├── BaseActivity        session + Toolbar + menu communs aux écrans connectés
+├── Reservation, Statut, Risque (seuils 30 % / 70 % modifiables), Modele (régression logistique)
+├── ReservationAdapter  ArrayAdapter de la ListView
+├── DonneesFictives     30 réservations de démonstration + statistiques réelles du dataset
+├── Ui                  badges, cartes KPI, Spinners, lignes de tableau
+├── data/               BaseDeDonnees (SQLite), AdminRepository, ReservationRepository,
+│                       Session (SharedPreferences), MotDePasse (PBKDF2), Admin
+└── ui/                 GraphiqueView (courbe / barres), AnneauView (cercle de probabilité)
+```
 
-## Données et calcul du risque
+## Données
 
-Cette partie 1 est uniquement le **frontend** : l'application fonctionne seule, sans serveur ni Internet.
+Partie 1 = **frontend seul** : l'application fonctionne sans serveur ni Internet.
 
-- Les réservations de démonstration (`DonneesFictives.java`) sont gardées en mémoire dans une `ArrayList`.
-- La probabilité d'annulation est calculée sur le téléphone par `Modele.java` : une régression logistique dont les coefficients viennent du module Machine Learning du projet (74 % de bonnes prédictions sur la période de test). Niveaux : faible < 30 %, moyen 30 à 60 %, élevé ≥ 60 %.
-- L'écran Statistiques affiche les chiffres mensuels de notre jeu de données (réservations de deux hôtels portugais, 2015-2017, avec la météo de Lisbonne et de Faro).
+- Les comptes, réservations, prédictions et rappels sont enregistrés dans une base **SQLite** sur le téléphone (tables `admins`, `reservations`, `predictions`, `rappels`, avec clés étrangères).
+- Les 30 réservations marquées **DÉMO** sont des exemples fictifs construits à partir de lignes du dataset (noms et dates inventés). Les réservations ajoutées depuis l'application ne portent pas ce badge.
+- Les graphiques et le tableau des statistiques utilisent les **vrais chiffres** du dataset *Hotel Booking Demand* (juillet 2015 à août 2017) et la météo de Lisbonne / Faro.
+- La probabilité vient de `Modele.java` : la régression logistique du module Machine Learning (74 % de bonnes prédictions sur 17 694 réservations de test). Aucune valeur aléatoire.
+- Les écrans passent par `data/ReservationRepository` et `data/AdminRepository` : pour brancher le backend Django plus tard, seules ces classes changeront.
 
-La partie 2 reliera l'application au backend du projet (API Django) à la place des données de démonstration.
+## Design
+
+Identité « Modern Luxury Hospitality » : bleu nuit `#172B4D`, or `#C6A15B`, ivoire `#F8F6F1`, blanc. Titres en Poppins, texte en Roboto, icônes Material Symbols. Couleurs d'état identiques partout : vert = faible / confirmée, orange = moyen, rouge = élevé / annulée.
 
 ## Ouvrir le projet
 
-1. Android Studio → **Open** → choisir ce dossier `android`.
-2. Attendre la fin de la **Gradle sync**.
-3. Choisir un émulateur ou un téléphone, puis **Run**.
-
-Configuration : Java, layouts XML (Empty Views Activity), `minSdk 24` (Android 7.0), `compileSdk` et `targetSdk 36`, Android Gradle Plugin 9.5, bibliothèques AppCompat, Material et ConstraintLayout.
-
-## Structure
-
-```
-android/
-├── apk/SmartBooking-v1.0.apk        application prête à installer
-├── docs/screenshots/                captures d'écran
-└── app/src/main/
-    ├── AndroidManifest.xml          les 7 activités
-    ├── java/com/emsi/smartbooking/  activités + Reservation, DonneesFictives, Modele
-    └── res/
-        ├── layout/                  un layout XML par activité
-        ├── menu/                    menu_dashboard.xml, popup_reservation.xml
-        ├── drawable/                formes (cartes, champs, badge de risque) et icône
-        └── values/                  colors.xml, strings.xml, themes.xml
-```
+Android Studio → **Open** → ce dossier `android/` → attendre la synchronisation Gradle → ▶ Run.
+Gradle 9.6.0, Android Gradle Plugin 9.4.1, compileSdk 36, minSdk 24, Java 11. Dépendances : appcompat, material, constraintlayout (aucune autre bibliothèque).

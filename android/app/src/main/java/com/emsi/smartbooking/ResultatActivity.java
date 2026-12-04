@@ -2,119 +2,90 @@
  * Projet      : Smart-Booking (Groupe 9)
  * Fichier     : ResultatActivity.java
  * Responsable : MAAROUF Qamar
- * Rôle        : F4 - probabilité d'annulation, badge de risque, recommandation et enregistrement
+ * Rôle        : Écran 4 - probabilité calculée par le modèle, niveau de risque, recommandation,
+ *               résumé et enregistrement de la réservation
  */
 package com.emsi.smartbooking;
 
 import android.content.Intent;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.widget.Button;
+import android.widget.TableLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
-import androidx.core.content.ContextCompat;
+import com.emsi.smartbooking.data.ReservationRepository;
+import com.emsi.smartbooking.ui.AnneauView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-import java.util.Locale;
+public class ResultatActivity extends BaseActivity {
 
-public class ResultatActivity extends AppCompatActivity {
-
-    public static final String EXTRA_BOOKING_ID = "booking_id";
-
-    private Reservation reservation;
+    private Reservation r;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!session.estOuverte()) return;
         setContentView(R.layout.activity_resultat);
+        installerToolbar(getString(R.string.resultat_titre), getString(R.string.app_name), true);
 
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
-        getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        // Relit la réservation (getStringExtra, getIntExtra, getBooleanExtra...) et applique le modèle
+        r = Reservation.depuisIntent(getIntent());
+        String niveau = r.niveau();
 
-        // 1. Relire la réservation envoyée par PredictionActivity (la probabilité est calculée par le Modele)
-        reservation = Reservation.depuisIntent(getIntent());
-        String niveau = reservation.niveau();
+        ((TextView) findViewById(R.id.tvClient)).setText(r.nomClient);
+        ((TextView) findViewById(R.id.tvHotelDate)).setText(Reservation.HOTELS[r.hotel] + " · arrivée le " + r.dateArrivee);
+        ((AnneauView) findViewById(R.id.anneau)).setValeur(r.probabilite, Risque.couleur(niveau), savedInstanceState == null);
+        Ui.badge(findViewById(R.id.tvRisque), Risque.badge(niveau), Risque.couleur(niveau), Risque.fond(niveau));
+        ((TextView) findViewById(R.id.tvRecommandation)).setText(Risque.recommandation(niveau));
+        ((TextView) findViewById(R.id.tvRaisonsHausse)).setText(Modele.principalesRaisons(r, true));
+        ((TextView) findViewById(R.id.tvRaisonsBaisse)).setText(Modele.principalesRaisons(r, false));
 
-        int couleur;
-        String conseil;
-        if (niveau.equals("Faible")) {
-            couleur = ContextCompat.getColor(this, R.color.risque_faible);
-            conseil = getString(R.string.conseil_faible);
-        } else if (niveau.equals("Moyen")) {
-            couleur = ContextCompat.getColor(this, R.color.risque_moyen);
-            conseil = getString(R.string.conseil_moyen);
-        } else {
-            couleur = ContextCompat.getColor(this, R.color.risque_eleve);
-            conseil = getString(R.string.conseil_eleve);
-        }
+        TableLayout table = findViewById(R.id.tableResume);
+        ligne(table, "Hôtel", Reservation.HOTELS[r.hotel]);
+        ligne(table, "Date d'arrivée", r.dateArrivee + " (dans " + r.delai + " j)");
+        ligne(table, "Nuits en semaine", String.valueOf(r.nuitsSemaine));
+        ligne(table, "Nuits de week-end", String.valueOf(r.nuitsWeekend));
+        ligne(table, "Adultes", String.valueOf(r.adultes));
+        ligne(table, "Enfants", String.valueOf(r.enfants));
+        ligne(table, "Prix moyen / nuit", Math.round(r.prix) + " €");
+        ligne(table, "Dépôt", Reservation.DEPOTS[r.depot]);
+        ligne(table, "Segment", Reservation.SEGMENTS[r.segment]);
+        ligne(table, "Pays", Reservation.PAYS[r.pays]);
+        ligne(table, "Demandes spéciales", String.valueOf(r.demandes));
+        ligne(table, "Client fidèle", r.clientFidele ? "Oui" : "Non");
+        ligne(table, "Déjà annulé", r.dejaAnnule ? "Oui" : "Non");
+        ligne(table, "Parking", r.parking ? "Oui" : "Non");
 
-        // 2. Le badge : un FrameLayout avec le rond coloré (shape) dessous et le pourcentage au-dessus
-        View rond = findViewById(R.id.rondBadge);
-        GradientDrawable forme = (GradientDrawable) rond.getBackground().mutate();   // mutate : seulement ce rond
-        int epaisseur = (int) (10 * getResources().getDisplayMetrics().density);     // 10dp en pixels
-        forme.setStroke(epaisseur, couleur);   // le contour prend la couleur du risque
-        TextView tvPourcentage = findViewById(R.id.tvPourcentage);
-        tvPourcentage.setTextColor(couleur);
-        int p = reservation.pourcentage();
-        tvPourcentage.setText(p < 1 ? "< 1 %" : p > 99 ? "> 99 %" : p + " %");
-
-        TextView tvClient = findViewById(R.id.tvClient);
-        TextView tvNiveau = findViewById(R.id.tvNiveau);
-        TextView tvSejour = findViewById(R.id.tvSejour);
-        TextView tvConseil = findViewById(R.id.tvConseil);
-        TextView tvHausse = findViewById(R.id.tvRaisonsHausse);
-        TextView tvBaisse = findViewById(R.id.tvRaisonsBaisse);
-
-        tvClient.setText(reservation.nomClient);
-        tvNiveau.setText(getString(R.string.resultat_niveau, niveau.toLowerCase(Locale.FRANCE)));
-        tvNiveau.setTextColor(couleur);
-        tvSejour.setText(getString(R.string.resultat_sejour, Reservation.HOTELS[reservation.hotel],
-                reservation.dateArrivee, reservation.nuits(), reservation.delai));
-        tvConseil.setText(conseil);
-        tvHausse.setText(Modele.principalesRaisons(reservation, true));
-        tvBaisse.setText(Modele.principalesRaisons(reservation, false));
-
-        // 3. Boutons
-        Button btnEnregistrer = findViewById(R.id.btnEnregistrer);
-        Button btnNouvelleSaisie = findViewById(R.id.btnNouvelleSaisie);
-        btnEnregistrer.setOnClickListener(v -> confirmerEnregistrement());
-        btnNouvelleSaisie.setOnClickListener(v -> finish());   // retour au formulaire
+        findViewById(R.id.btnEnregistrer).setOnClickListener(v -> confirmerEnregistrement());
+        findViewById(R.id.btnModifier).setOnClickListener(v -> finish());   // retour au formulaire rempli
+        findViewById(R.id.btnNouvelle).setOnClickListener(v -> {
+            Intent i = new Intent(this, PredictionActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(i);
+            finish();
+        });
     }
 
-    /** AlertDialog de confirmation, puis ouverture de la liste des réservations. */
     private void confirmerEnregistrement() {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.resultat_enregistrer_titre)
-                .setMessage(getString(R.string.resultat_enregistrer_question, reservation.nomClient))
-                .setPositiveButton(R.string.oui, (dialog, which) -> {
-                    int id = DonneesFictives.ajouter(reservation);
-                    Intent intent = new Intent(ResultatActivity.this, ReservationsActivity.class);
-                    intent.putExtra(EXTRA_BOOKING_ID, id);
-                    startActivity(intent);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.resultat_confirmer_titre)
+                .setMessage(getString(R.string.resultat_confirmer_message, r.nomClient, r.pourcentage()))
+                .setNegativeButton(R.string.annuler, null)
+                .setPositiveButton(R.string.enregistrer, (d, w) -> {
+                    r.statut = Statut.EN_ATTENTE;
+                    long id = new ReservationRepository(this).enregistrer(r);   // réservation + prédiction
+                    r.id = (int) id;
+                    Toast.makeText(this, getString(R.string.resultat_enregistree, r.numero()), Toast.LENGTH_LONG).show();
+                    Intent i = new Intent(this, ReservationsActivity.class);
+                    i.putExtra(ReservationsActivity.EXTRA_NOUVELLE, (int) id);
+                    i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    startActivity(i);
                     finish();
                 })
-                .setNegativeButton(R.string.non, null)
                 .show();
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_dashboard, menu);
-        return true;
-    }
-
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            finish();
-            return true;
-        }
-        return DashboardActivity.gererMenu(this, item, reservation.hotel + 1) || super.onOptionsItemSelected(item);
+    private void ligne(TableLayout table, String libelle, String valeur) {
+        Ui.ligne(table, libelle, valeur);
     }
 }

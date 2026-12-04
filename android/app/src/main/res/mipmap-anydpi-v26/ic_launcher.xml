@@ -5,7 +5,7 @@
     Responsable : MAAROUF Qamar
 -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/graphite" />
+    <background android:drawable="@color/navy" />
     <foreground android:drawable="@drawable/ic_launcher_premier_plan" />
     <monochrome android:drawable="@drawable/ic_launcher_premier_plan" />
 </adaptive-icon>

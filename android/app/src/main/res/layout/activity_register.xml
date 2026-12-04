@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Projet : Smart-Booking (Groupe 9) · Inscription d'un nouvel administrateur (validée par un admin existant) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/fond_lobby_vagues">
+<com.google.android.material.appbar.MaterialToolbar
+    android:id="@+id/toolbar"
+    style="@style/BarreOutils" android:background="@android:color/transparent" />
+<androidx.core.widget.NestedScrollView
+    android:id="@+id/defilement"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:fillViewport="true">
+<LinearLayout
+    android:id="@+id/contenu"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/marge_ecran"
+    android:paddingTop="@dimen/e16"
+    android:paddingEnd="@dimen/marge_ecran"
+    android:paddingBottom="@dimen/e32"><TextView style="@style/Texte.Titre" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/inscription_titre" android:textColor="@color/blanc" android:textSize="24sp" />
+<TextView style="@style/Texte.Secondaire" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="@string/inscription_sous_titre" android:textColor="@color/or_clair" /><com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    style="@style/TitreCarte"
+    android:text="@string/inscription_section_compte"
+    app:drawableStartCompat="@drawable/ic_badge" /><com.google.android.material.textfield.TextInputLayout
+    android:id="@+id/tilNom"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:hint="@string/inscription_nom"
+    app:startIconDrawable="@drawable/ic_person">
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etNom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textPersonName|textCapWords"
+        android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout><com.google.android.material.textfield.TextInputLayout
+    android:id="@+id/tilEmail"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:hint="@string/inscription_email"
+    app:startIconDrawable="@drawable/ic_mail">
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textEmailAddress"
+        android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout><com.google.android.material.textfield.TextInputLayout
+    android:id="@+id/tilIdentifiant"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:hint="@string/inscription_identifiant"
+    app:startIconDrawable="@drawable/ic_person_add">
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etIdentifiant"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="text"
+        android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp"><TextView style="@style/LibelleChamp" android:text="@string/inscription_role" />
+<Spinner android:id="@+id/spRole" style="@style/ListeDeroulante" /></LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="6dp"><TextView style="@style/LibelleChamp" android:text="@string/inscription_hotel" />
+<Spinner android:id="@+id/spHotel" style="@style/ListeDeroulante" /></LinearLayout></LinearLayout></LinearLayout>
+</com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    style="@style/TitreCarte"
+    android:text="@string/inscription_section_securite"
+    app:drawableStartCompat="@drawable/ic_lock" /><com.google.android.material.textfield.TextInputLayout
+    android:id="@+id/tilMdp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:hint="@string/inscription_mdp"
+    app:startIconDrawable="@drawable/ic_lock"
+    app:endIconMode="password_toggle"
+    app:helperText="@string/inscription_mdp_aide">
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etMdp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textPassword"
+        android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout><com.google.android.material.textfield.TextInputLayout
+    android:id="@+id/tilConfirmation"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:hint="@string/inscription_confirmation"
+    app:startIconDrawable="@drawable/ic_lock"
+    app:endIconMode="password_toggle">
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etConfirmation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textPassword"
+        android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout></LinearLayout>
+</com.google.android.material.card.MaterialCardView><com.google.android.material.card.MaterialCardView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    style="@style/TitreCarte"
+    android:text="@string/inscription_section_validation"
+    app:drawableStartCompat="@drawable/ic_check_circle" /><TextView style="@style/Texte.Secondaire" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/inscription_validation_aide" /><com.google.android.material.textfield.TextInputLayout
+    android:id="@+id/tilAdminIdentifiant"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:hint="@string/inscription_admin_identifiant"
+    app:startIconDrawable="@drawable/ic_person">
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etAdminIdentifiant"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textEmailAddress"
+        android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout><com.google.android.material.textfield.TextInputLayout
+    android:id="@+id/tilAdminMdp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:hint="@string/inscription_admin_mdp"
+    app:startIconDrawable="@drawable/ic_lock"
+    app:endIconMode="password_toggle">
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/etAdminMdp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textPassword"
+        android:maxLines="1" />
+</com.google.android.material.textfield.TextInputLayout></LinearLayout>
+</com.google.android.material.card.MaterialCardView><TextView android:id="@+id/tvErreur" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:background="@drawable/bg_badge" android:backgroundTint="@color/danger_fond" android:padding="12dp" android:textColor="@color/danger" android:textSize="13sp" android:visibility="gone" />
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp">
+<com.google.android.material.button.MaterialButton android:layout_height="@dimen/hauteur_bouton" android:id="@+id/btnCreer" android:layout_width="match_parent" android:text="@string/inscription_bouton" app:icon="@drawable/ic_person_add" app:iconGravity="textStart" />
+<ProgressBar android:id="@+id/chargement" android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center" android:elevation="8dp" android:indeterminateTint="@color/blanc" android:visibility="gone" />
+</FrameLayout></LinearLayout>
+</androidx.core.widget.NestedScrollView>
+</LinearLayout>

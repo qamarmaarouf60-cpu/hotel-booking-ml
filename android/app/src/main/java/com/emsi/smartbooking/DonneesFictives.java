@@ -2,19 +2,14 @@
  * Projet      : Smart-Booking (Groupe 9)
  * Fichier     : DonneesFictives.java
  * Responsable : MOUNTASSIR Ikram
- * Rôle        : données partagées par toutes les activités (utilisateurs, réservations, statistiques)
+ * Rôle        : réservations de démonstration (pour remplir la base au premier lancement)
+ *               et statistiques mensuelles réelles du dataset
  */
 package com.emsi.smartbooking;
 
 import java.util.ArrayList;
 
 public class DonneesFictives {
-
-    /** Comptes de démonstration : { identifiant, mot de passe }. */
-    public static final String[][] UTILISATEURS = {
-            {"reception", "hotel2026"},
-            {"gestionnaire", "smart2026"}
-    };
 
     public static final String[] NOMS_MOIS = {"Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
             "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"};
@@ -25,7 +20,7 @@ public class DonneesFictives {
      * Une ligne = nom;hôtel;date;délai;nuits week-end;nuits semaine;adultes;enfants;prix;
      *             dépôt;segment;pays;demandes;parking;fidèle;déjà annulé;statut
      */
-    private static final String[] LIGNES = {
+    public static final String[] LIGNES = {
             "Oliver Smith;1;16/02/2027;26;0;1;1;0;114;0;0;1;1;0;0;0;En attente",
             "João Silva;1;04/12/2026;104;1;2;1;0;160;1;3;0;0;0;0;0;Annulée",
             "Sara Benali;1;20/01/2027;78;0;2;2;0;153;0;0;5;0;0;0;0;En attente",
@@ -58,77 +53,31 @@ public class DonneesFictives {
             "Marta Fernandes;1;14/12/2026;63;0;3;3;0;125;0;1;0;1;0;0;0;Confirmée",
     };
 
-    /** La liste des réservations (ArrayList : on peut ajouter et supprimer). */
-    public static final ArrayList<Reservation> reservations = new ArrayList<>();
-    private static int prochainId = 1;
-
-    // Bloc exécuté une seule fois, au premier usage de la classe : on remplit la liste
-    static {
-        for (String ligne : LIGNES) {
-            String[] c = ligne.split(";");
-            Reservation r = new Reservation();
-            r.nomClient = c[0];
-            r.hotel = c[1].equals("1") ? 0 : 1;   // 1 dans le fichier = City Hotel
-            r.dateArrivee = c[2];
-            r.mois = Integer.parseInt(c[2].substring(3, 5)) - 1;
-            r.delai = Integer.parseInt(c[3]);
-            r.nuitsWeekend = Integer.parseInt(c[4]);
-            r.nuitsSemaine = Integer.parseInt(c[5]);
-            r.adultes = Integer.parseInt(c[6]);
-            r.enfants = Integer.parseInt(c[7]);
-            r.prix = Double.parseDouble(c[8]);
-            r.depot = Integer.parseInt(c[9]);
-            r.segment = Integer.parseInt(c[10]);
-            r.pays = Integer.parseInt(c[11]);
-            r.demandes = Integer.parseInt(c[12]);
-            r.parking = c[13].equals("1");
-            r.clientFidele = c[14].equals("1");
-            r.dejaAnnule = c[15].equals("1");
-            r.statut = c[16];
-            r.probabilite = Modele.probabilite(r);
-            ajouter(r);
-        }
-    }
-
-    /** Ajoute une réservation et renvoie son numéro. */
-    public static int ajouter(Reservation r) {
-        r.id = prochainId;
-        prochainId++;
-        reservations.add(r);
-        return r.id;
-    }
-
-    public static Reservation trouver(int id) {
-        for (Reservation r : reservations) {
-            if (r.id == id) return r;
-        }
-        return null;
-    }
-
-    public static void supprimer(int id) {
-        Reservation r = trouver(id);
-        if (r != null) reservations.remove(r);
-    }
-
-    /**
-     * Réservations d'un hôtel (0 = tous, 1 = City, 2 = Resort) et d'un niveau de risque
-     * ("Tous", "Faible", "Moyen" ou "Élevé").
-     */
-    public static ArrayList<Reservation> filtrer(int hotel, String risque) {
-        ArrayList<Reservation> resultat = new ArrayList<>();
-        for (Reservation r : reservations) {
-            boolean bonHotel = hotel == 0 || r.hotel == hotel - 1;
-            boolean bonRisque = risque.equals("Tous") || r.niveau().equals(risque);
-            if (bonHotel && bonRisque) resultat.add(r);
-        }
-        return resultat;
-    }
-
-    public static boolean verifierConnexion(String identifiant, String motDePasse) {
-        for (String[] u : UTILISATEURS) {
-            if (u[0].equals(identifiant) && u[1].equals(motDePasse)) return true;
-        }
-        return false;
+    /** Transforme une ligne de LIGNES en Reservation (utilisé une seule fois, pour remplir la base). */
+    public static Reservation lire(String ligne) {
+        String[] c = ligne.split(";");
+        Reservation r = new Reservation();
+        r.nomClient = c[0];
+        r.hotel = c[1].equals("1") ? 0 : 1;   // 1 dans le fichier = City Hotel
+        r.dateArrivee = c[2];
+        r.mois = Integer.parseInt(c[2].substring(3, 5)) - 1;
+        r.delai = Integer.parseInt(c[3]);
+        r.nuitsWeekend = Integer.parseInt(c[4]);
+        r.nuitsSemaine = Integer.parseInt(c[5]);
+        r.adultes = Integer.parseInt(c[6]);
+        r.enfants = Integer.parseInt(c[7]);
+        r.prix = Double.parseDouble(c[8]);
+        r.depot = Integer.parseInt(c[9]);
+        r.segment = Integer.parseInt(c[10]);
+        r.pays = Integer.parseInt(c[11]);
+        r.demandes = Integer.parseInt(c[12]);
+        r.parking = c[13].equals("1");
+        r.clientFidele = c[14].equals("1");
+        r.dejaAnnule = c[15].equals("1");
+        r.statut = c[16];
+        r.probabilite = Modele.probabilite(r);
+        r.demo = true;
+        return r;
     }
 
     /**
@@ -162,4 +111,27 @@ public class DonneesFictives {
             },
         }
     };
+
+    /**
+     * Chiffres d'un mois : {réservations, annulations, température x10, % jours de pluie}.
+     * hotel : 0 = tous, 1 = City, 2 = Resort. Pour « tous », on additionne et on fait la moyenne de la météo.
+     */
+    public static int[] mois(int hotel, int annee, int mois) {
+        int[] total = new int[4];
+        int nbHotels = 0;
+        for (int h = 0; h < 2; h++) {
+            if (hotel != 0 && hotel - 1 != h) continue;
+            String[] v = STATS[h][annee][mois].split(",");
+            total[0] += Integer.parseInt(v[0]);
+            total[1] += Integer.parseInt(v[1]);
+            total[2] += (int) Math.round(Double.parseDouble(v[2]) * 10);
+            total[3] += Integer.parseInt(v[3]);
+            nbHotels++;
+        }
+        if (nbHotels > 1) {
+            total[2] /= nbHotels;
+            total[3] /= nbHotels;
+        }
+        return total;
+    }
 }

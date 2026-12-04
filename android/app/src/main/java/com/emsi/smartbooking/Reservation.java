@@ -18,10 +18,7 @@ public class Reservation {
     public static final String[] PAYS = {"Portugal", "Royaume-Uni", "France", "Espagne", "Allemagne", "Autre pays"};
     public static final String[] DEMANDES = {"0", "1", "2", "3", "4", "5"};
 
-    // Statuts possibles
-    public static final String EN_ATTENTE = "En attente";
-    public static final String CONFIRMEE = "Confirmée";
-    public static final String ANNULEE = "Annulée";
+    public static final String EXTRA_ID = "reservation_id";
 
     // Clés des extras (Prédiction -> Résultat)
     public static final String EXTRA_NOM = "nom";
@@ -53,14 +50,27 @@ public class Reservation {
     public int depot, segment, pays, demandes;
     public boolean parking, clientFidele, dejaAnnule;
     public double probabilite;     // calculée par le Modele
-    public String statut = EN_ATTENTE;
-    public String rappel = "";     // rappel téléphonique planifié
+    public String statut = Statut.EN_ATTENTE;
+    public boolean demo;           // true = réservation de démonstration (pas une vraie ligne du dataset)
+    public String dateCreation = "";
 
-    /** Faible (< 30 %), Moyen (30 à 60 %) ou Élevé (>= 60 %). */
+    /** Faible, Moyen ou Élevé (seuils dans Risque). */
     public String niveau() {
-        if (probabilite < 0.30) return "Faible";
-        if (probabilite < 0.60) return "Moyen";
-        return "Élevé";
+        return Risque.niveau(probabilite);
+    }
+
+    public String numero() {
+        return String.format(java.util.Locale.FRANCE, "#B%05d", id);
+    }
+
+    public String hotelCourt() {
+        return hotel == 0 ? "City Hotel" : "Resort Hotel";
+    }
+
+    public String voyageurs() {
+        String t = adultes + (adultes > 1 ? " adultes" : " adulte");
+        if (enfants > 0) t += ", " + enfants + (enfants > 1 ? " enfants" : " enfant");
+        return t;
     }
 
     public int pourcentage() {

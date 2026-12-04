@@ -3,23 +3,37 @@
     Projet      : Smart-Booking (Groupe 9)
     Fichier     : values/colors.xml
     Responsable : MAAROUF Qamar
+    Rôle        : palette "Modern Luxury Hospitality" (bleu nuit, or, ivoire)
 -->
-<!-- Palette « premium » : graphite (anthracite) et or, fonds gris clair chaud -->
 <resources>
-    <color name="graphite">#24262B</color>
-    <color name="graphite_fonce">#16171A</color>
-    <color name="graphite_clair">#3A3D44</color>
-    <color name="or">#C9A54E</color>
-    <color name="or_fonce">#9C7A2E</color>
-    <color name="or_clair">#F6F0E1</color>
-    <color name="fond">#F3F2EF</color>
-    <color name="fond_ligne">#F8F6F1</color>
+    <!-- Identité -->
+    <color name="navy">#172B4D</color>
+    <color name="navy_fonce">#102139</color>
+    <color name="navy_secondaire">#243B5A</color>
+    <color name="or">#C6A15B</color>
+    <color name="or_clair">#E2C78E</color>
+    <color name="or_teinte">#FBF5E9</color>
+    <color name="ivoire">#F8F6F1</color>
     <color name="blanc">#FFFFFF</color>
-    <color name="texte">#1E1F23</color>
-    <color name="texte_secondaire">#6E6F75</color>
-    <color name="texte_sur_sombre">#B9B7B0</color>
-    <color name="bordure">#E4E0D6</color>
-    <color name="risque_faible">#3E8E6A</color>
-    <color name="risque_moyen">#C08A2B</color>
-    <color name="risque_eleve">#B0473D</color>
+
+    <!-- Textes -->
+    <color name="texte">#1E293B</color>
+    <color name="texte_secondaire">#64748B</color>
+    <color name="texte_discret">#94A3B8</color>
+    <color name="bordure">#E7E2D8</color>
+    <color name="grille">#EEEAE2</color>
+
+    <!-- États (toujours le même sens dans toute l'application) -->
+    <color name="succes">#2E9D62</color>
+    <color name="succes_fond">#E8F5EC</color>
+    <color name="alerte">#E9A23B</color>
+    <color name="alerte_fond">#FFF4DF</color>
+    <color name="danger">#DC4545</color>
+    <color name="danger_fond">#FDEAEA</color>
+    <color name="info">#3B82F6</color>
+    <color name="info_fond">#E8F0FE</color>
+
+    <color name="voile_navy">#D9102139</color>
+    <color name="blanc_70">#B3FFFFFF</color>
+    <color name="blanc_15">#26FFFFFF</color>
 </resources>

@@ -1,67 +1,188 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Projet      : Smart-Booking (Groupe 9)
-    Fichier     : layout/activity_reservations.xml
-    Responsable : MOUNTASSIR Ikram
--->
+<!-- Projet : Smart-Booking (Groupe 9) · Écran 5 : liste des réservations (ListView + ArrayAdapter) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:fitsSystemWindows="true"
+    android:background="@color/ivoire"
     android:orientation="vertical">
 
-    <androidx.appcompat.widget.Toolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
-        style="@style/BarreOutils"
-        app:title="@string/resa_titre" />
+        style="@style/BarreOutils" />
 
+    <!-- Recherche + bouton filtres -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        style="@style/Contenu"
-        android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="8dp">
+        android:background="@color/navy"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/marge_ecran"
+        android:paddingEnd="@dimen/marge_ecran"
+        android:paddingBottom="14dp">
 
-            <TextView
-                style="@style/Etiquette"
-                android:text="@string/resa_filtre" />
+        <EditText
+            android:id="@+id/etRecherche"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:autofillHints=""
+            android:background="@drawable/bg_recherche"
+            android:drawablePadding="10dp"
+            android:hint="@string/reservations_recherche"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:maxLines="1"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:textColor="@color/texte"
+            android:textColorHint="@color/texte_discret"
+            android:textSize="14sp"
+            app:drawableStartCompat="@drawable/ic_search"
+            app:drawableTint="@color/texte_secondaire" />
 
-            <FrameLayout style="@style/Champ" android:paddingStart="0dp" android:paddingEnd="0dp">
-                <Spinner
-                    android:id="@+id/spFiltre"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-            </FrameLayout>
+        <FrameLayout
+            android:id="@+id/btnFiltres"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_pastille"
+            android:backgroundTint="@color/or"
+            android:clickable="true"
+            android:contentDescription="@string/reservations_filtres"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless">
 
-        <TextView
-            android:id="@+id/tvCompteur"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/texte_secondaire"
-            android:textSize="13sp" />
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_tune"
+                app:tint="@color/blanc" />
+
+            <View
+                android:id="@+id/pointFiltres"
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_gravity="top|end"
+                android:layout_margin="7dp"
+                android:background="@drawable/bg_badge"
+                android:backgroundTint="@color/navy"
+                android:visibility="gone" />
+        </FrameLayout>
     </LinearLayout>
 
-    <!-- ListView : remplie en Java par un ArrayAdapter -->
-    <ListView
-        android:id="@+id/listReservations"
+    <!-- Filtre par risque : RadioButtons en forme de pilules -->
+    <HorizontalScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@color/blanc" />
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
 
-    <!-- Affiché à la place de la liste quand elle est vide -->
-    <TextView
-        android:id="@+id/tvVide"
+        <RadioGroup
+            android:id="@+id/rgRisque"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkedButton="@+id/rbTous"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/marge_ecran"
+            android:paddingTop="14dp"
+            android:paddingEnd="@dimen/marge_ecran"
+            android:paddingBottom="4dp">
+
+            <RadioButton android:id="@+id/rbTous" style="@style/Pilule" android:text="Tous" />
+            <RadioButton android:id="@+id/rbFaible" style="@style/Pilule" android:text="Risque faible" />
+            <RadioButton android:id="@+id/rbMoyen" style="@style/Pilule" android:text="Risque moyen" />
+            <RadioButton android:id="@+id/rbEleve" style="@style/Pilule" android:text="Risque élevé" />
+        </RadioGroup>
+    </HorizontalScrollView>
+
+    <!-- Nombre de résultats + filtres actifs -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/marge_ecran"
+        android:paddingEnd="12dp">
+
+        <TextView
+            android:id="@+id/tvResume"
+            style="@style/Texte.Secondaire"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEffacer"
+            style="@style/Bouton.Texte"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="40dp"
+            android:text="@string/reservations_effacer"
+            android:textColor="@color/or"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@color/fond"
-        android:gravity="center"
-        android:text="@string/resa_vide"
-        android:textColor="@color/texte_secondaire"
-        android:textSize="16sp" />
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/listeReservations"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:listSelector="@android:color/transparent"
+            android:paddingBottom="@dimen/e16" />
+
+        <!-- État vide -->
+        <LinearLayout
+            android:id="@+id/vueVide"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="@dimen/e32"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:background="@drawable/bg_pastille"
+                android:importantForAccessibility="no"
+                android:padding="18dp"
+                android:src="@drawable/ic_search"
+                app:tint="@color/or" />
+
+            <TextView
+                style="@style/Texte.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/reservations_vide" />
+
+            <TextView
+                style="@style/Texte.Secondaire"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:text="@string/reservations_vide_aide" />
+
+            <com.google.android.material.button.MaterialButton android:layout_height="@dimen/hauteur_bouton"
+                android:id="@+id/btnEffacerVide"
+                style="@style/Bouton.Secondaire"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="16dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/reservations_effacer"
+                app:icon="@drawable/ic_filter_alt_off" />
+        </LinearLayout>
+    </FrameLayout>
 </LinearLayout>
