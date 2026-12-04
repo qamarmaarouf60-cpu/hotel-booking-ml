@@ -1,0 +1,50 @@
+# Environnement virtuel
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Django
+db.sqlite3
+staticfiles/
+media/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Machine Learning
+*.joblib
+*.pkl
+mlruns/
+mlartifacts/
+
+# Datasets
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Android
+.gradle/
+**/build/
+local.properties
+
+# Logs
+*.log
