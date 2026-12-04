@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : layout/activity_login.xml
+    Responsable : CHEIKH Mahmoud
+-->
+<!-- Connexion : ConstraintLayout, chaque vue est placée par rapport au parent ou à une autre vue -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/graphite_fonce"
+    android:fitsSystemWindows="true">
+
+    <!-- Logo : l'icône de l'hôtel colorée en or (tint) sur un cercle anthracite -->
+    <ImageView
+        android:id="@+id/ivLogo"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:layout_marginTop="56dp"
+        android:background="@drawable/bg_logo"
+        android:contentDescription="@string/app_name"
+        android:padding="22dp"
+        android:src="@drawable/ic_hotel"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/or" />
+
+    <TextView
+        android:id="@+id/tvTitre"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:letterSpacing="0.15"
+        android:text="@string/login_titre"
+        android:textAllCaps="true"
+        android:textColor="@color/blanc"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ivLogo" />
+
+    <!-- Petit trait doré sous le titre -->
+    <View
+        android:id="@+id/trait"
+        android:layout_width="44dp"
+        android:layout_height="2dp"
+        android:layout_marginTop="10dp"
+        android:background="@color/or"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitre" />
+
+    <TextView
+        android:id="@+id/tvSousTitre"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/login_sous_titre"
+        android:textColor="@color/texte_sur_sombre"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/trait" />
+
+    <!-- Carte blanche du formulaire de connexion -->
+    <LinearLayout
+        android:id="@+id/carteLogin"
+        style="@style/Carte"
+        android:layout_width="0dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="36dp"
+        android:layout_marginEnd="24dp"
+        android:padding="20dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvSousTitre">
+
+        <TextView
+            style="@style/Etiquette"
+            android:layout_marginTop="0dp"
+            android:labelFor="@id/etIdentifiant"
+            android:text="@string/login_identifiant" />
+
+        <EditText
+            android:id="@+id/etIdentifiant"
+            style="@style/Champ"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLength="30" />
+
+        <TextView
+            style="@style/Etiquette"
+            android:labelFor="@id/etMotDePasse"
+            android:text="@string/login_mot_de_passe" />
+
+        <EditText
+            android:id="@+id/etMotDePasse"
+            style="@style/Champ"
+            android:importantForAutofill="no"
+            android:inputType="textPassword"
+            android:maxLength="30" />
+
+        <CheckBox
+            android:id="@+id/cbSeSouvenir"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/login_se_souvenir" />
+
+        <Button
+            android:id="@+id/btnConnexion"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/login_connexion"
+            android:textSize="16sp"
+            android:textColor="@color/graphite"
+                    app:backgroundTint="@color/or"
+            app:cornerRadius="12dp" />
+    </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:letterSpacing="0.08"
+        android:text="@string/login_pied"
+        android:textColor="@color/texte_sur_sombre"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

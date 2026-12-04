@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : menu/menu_dashboard.xml
+    Responsable : CHEIKH Mahmoud
+-->
+<!-- Menu d'options de la Toolbar (les trois points en haut à droite) -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menu_statistiques" android:title="@string/menu_statistiques" />
+    <item android:id="@+id/menu_a_propos" android:title="@string/menu_a_propos" />
+    <item android:id="@+id/menu_deconnexion" android:title="@string/menu_deconnexion" />
+</menu>

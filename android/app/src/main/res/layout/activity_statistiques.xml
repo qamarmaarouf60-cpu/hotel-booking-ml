@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : layout/activity_statistiques.xml
+    Responsable : CHEIKH Mahmoud
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        style="@style/BarreOutils"
+        app:title="@string/stats_titre" />
+
+    <!-- Deux Spinners côte à côte : l'hôtel et l'année -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        style="@style/Contenu"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="2"
+            android:orientation="vertical">
+
+                <TextView
+                    style="@style/Etiquette"
+                    android:text="@string/dashboard_hotel" />
+
+                <FrameLayout style="@style/Champ" android:paddingStart="0dp" android:paddingEnd="0dp">
+                    <Spinner
+                        android:id="@+id/spHotelStats"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+                <TextView
+                    style="@style/Etiquette"
+                    android:text="@string/stats_annee" />
+
+                <FrameLayout style="@style/Champ" android:paddingStart="0dp" android:paddingEnd="0dp">
+                    <Spinner
+                        android:id="@+id/spAnnee"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+        </LinearLayout>
+    </LinearLayout>
+
+    <ScrollView
+        style="@style/Contenu"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                style="@style/Carte"
+                android:padding="0dp">
+
+                <!-- TableLayout : la ligne d'en-tête est ici, les 12 lignes des mois sont ajoutées en Java -->
+                <TableLayout
+                    android:id="@+id/tableMois"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stretchColumns="*">
+
+                    <TableRow android:background="@color/graphite">
+
+                        <TextView
+                            android:gravity="start"
+                            android:padding="6dp"
+                            android:text="@string/stats_col_mois"
+                            android:textColor="@color/or"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:gravity="end"
+                            android:padding="6dp"
+                            android:text="@string/stats_col_resa"
+                            android:textColor="@color/or"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:gravity="end"
+                            android:padding="6dp"
+                            android:text="@string/stats_col_annul"
+                            android:textColor="@color/or"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:gravity="end"
+                            android:padding="6dp"
+                            android:text="@string/stats_col_taux"
+                            android:textColor="@color/or"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:gravity="end"
+                            android:padding="6dp"
+                            android:text="@string/stats_col_temp"
+                            android:textColor="@color/or"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:gravity="end"
+                            android:padding="6dp"
+                            android:text="@string/stats_col_pluie"
+                            android:textColor="@color/or"
+                            android:textStyle="bold" />
+
+                    </TableRow>
+                </TableLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvTotal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/texte"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/stats_source"
+                android:textColor="@color/texte_secondaire"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

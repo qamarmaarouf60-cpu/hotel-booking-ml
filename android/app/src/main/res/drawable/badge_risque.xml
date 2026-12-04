@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : drawable/badge_risque.xml
+    Responsable : MAAROUF Qamar
+-->
+<!-- Badge de risque : rond blanc dont le contour prend la couleur du risque (changée en Java) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="@color/blanc" />
+    <stroke android:width="10dp" android:color="@color/risque_moyen" />
+</shape>

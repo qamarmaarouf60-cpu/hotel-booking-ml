@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : layout/activity_prediction.xml
+    Responsable : MAAROUF Qamar
+-->
+<!-- Formulaire : ScrollView + LinearLayout vertical (le formulaire est plus haut que l'écran) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        style="@style/BarreOutils"
+        app:title="@string/prediction_titre" />
+
+    <ScrollView
+        style="@style/Contenu"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout style="@style/Carte">
+
+                <TextView
+                    style="@style/TitreCarte"
+                    android:text="@string/prediction_client" />
+
+                <EditText
+                    android:id="@+id/etNom"
+                    style="@style/Champ"
+                    android:hint="@string/prediction_nom"
+                    android:importantForAutofill="no"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLength="40" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Carte">
+
+                <TextView
+                    style="@style/TitreCarte"
+                    android:text="@string/prediction_sejour" />
+
+                <TextView
+                    style="@style/Etiquette"
+                    android:text="@string/dashboard_hotel" />
+
+                <FrameLayout style="@style/Champ" android:paddingStart="0dp" android:paddingEnd="0dp">
+                    <Spinner
+                        android:id="@+id/spHotel"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+                <!-- Ouvre un DatePickerDialog -->
+                <Button
+                    android:id="@+id/btnDate"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:textColor="@color/or_fonce"
+                    app:strokeColor="@color/or"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/prediction_date"
+                    app:cornerRadius="10dp" />
+
+                <!-- deux champs côte à côte : 0dp + layout_weight="1" -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Etiquette"
+                        android:text="@string/prediction_nuits_semaine" />
+
+                    <EditText
+                        android:id="@+id/etNuitsSemaine"
+                        style="@style/Champ"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:text="2" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Etiquette"
+                        android:text="@string/prediction_nuits_weekend" />
+
+                    <EditText
+                        android:id="@+id/etNuitsWeekend"
+                        style="@style/Champ"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:text="1" />
+
+                </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- deux champs côte à côte : 0dp + layout_weight="1" -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="6dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Etiquette"
+                        android:text="@string/prediction_adultes" />
+
+                    <EditText
+                        android:id="@+id/etAdultes"
+                        style="@style/Champ"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:text="2" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Etiquette"
+                        android:text="@string/prediction_enfants" />
+
+                    <EditText
+                        android:id="@+id/etEnfants"
+                        style="@style/Champ"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="2"
+                        android:text="0" />
+
+                </LinearLayout>
+
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Etiquette"
+                    android:text="@string/prediction_prix" />
+
+                <EditText
+                    android:id="@+id/etPrix"
+                    style="@style/Champ"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:maxLength="6"
+                    android:text="100" />
+
+            </LinearLayout>
+
+            <LinearLayout style="@style/Carte">
+
+                <TextView
+                    style="@style/TitreCarte"
+                    android:text="@string/prediction_reservation" />
+
+                <TextView
+                    style="@style/Etiquette"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/prediction_depot" />
+
+                <!-- RadioGroup : un seul type de dépôt possible -->
+                <RadioGroup
+                    android:id="@+id/rgDepot"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checkedButton="@id/rbSansDepot">
+
+                    <RadioButton
+                        android:id="@+id/rbSansDepot"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/depot_sans" />
+
+                    <RadioButton
+                        android:id="@+id/rbNonRemboursable"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/depot_non_remboursable" />
+
+                    <RadioButton
+                        android:id="@+id/rbRemboursable"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/depot_remboursable" />
+                </RadioGroup>
+
+                <TextView
+                    style="@style/Etiquette"
+                    android:text="@string/prediction_segment" />
+
+                <FrameLayout style="@style/Champ" android:paddingStart="0dp" android:paddingEnd="0dp">
+                    <Spinner
+                        android:id="@+id/spSegment"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/Etiquette"
+                    android:text="@string/prediction_pays" />
+
+                <FrameLayout style="@style/Champ" android:paddingStart="0dp" android:paddingEnd="0dp">
+                    <Spinner
+                        android:id="@+id/spPays"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+                <TextView
+                    style="@style/Etiquette"
+                    android:text="@string/prediction_demandes" />
+
+                <FrameLayout style="@style/Champ" android:paddingStart="0dp" android:paddingEnd="0dp">
+                    <Spinner
+                        android:id="@+id/spDemandes"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+            </LinearLayout>
+
+            <LinearLayout style="@style/Carte">
+
+                <TextView
+                    style="@style/TitreCarte"
+                    android:text="@string/prediction_profil" />
+
+                <CheckBox
+                    android:id="@+id/cbFidele"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prediction_fidele" />
+
+                <CheckBox
+                    android:id="@+id/cbParking"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prediction_parking" />
+
+                <CheckBox
+                    android:id="@+id/cbDejaAnnule"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/prediction_deja_annule" />
+            </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnPredire"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/btn_predire"
+                    android:textSize="16sp"
+                    android:textColor="@color/graphite"
+                    app:backgroundTint="@color/or"
+                    app:cornerRadius="12dp" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

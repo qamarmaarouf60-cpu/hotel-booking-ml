@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : values/strings.xml
+    Responsable : MAAROUF Qamar (fichier commun : chaque membre a ajouté ses propres textes)
+-->
+<resources>
+    <string name="app_name">Smart-Booking</string>
+    <string name="oui">Oui</string>
+    <string name="non">Non</string>
+    <string name="ok">OK</string>
+
+    <!-- ===== CHEIKH Mahmoud : connexion, tableau de bord, menu, statistiques ===== -->
+    <string name="login_titre">Smart-Booking</string>
+    <string name="login_sous_titre">Gestion et prédiction des réservations hôtelières</string>
+    <string name="login_identifiant">Identifiant</string>
+    <string name="login_mot_de_passe">Mot de passe</string>
+    <string name="login_se_souvenir">Se souvenir de moi</string>
+    <string name="login_connexion">Se connecter</string>
+    <string name="login_champs_vides">Saisissez l\'identifiant et le mot de passe</string>
+    <string name="login_invalide">Identifiant ou mot de passe incorrect</string>
+    <string name="login_pied">EMSI · 4IIR · Groupe 9</string>
+
+    <string name="dashboard_titre">Tableau de bord</string>
+    <string name="dashboard_bonjour">Bonjour, %1$s</string>
+    <string name="dashboard_hotel">Hôtel</string>
+    <string name="dashboard_reservations">réservations</string>
+    <string name="dashboard_taux">risque moyen d\'annulation</string>
+    <string name="dashboard_risque">à risque élevé</string>
+    <string name="dashboard_detail">%1$d en attente · %2$d confirmée(s) · %3$d annulée(s)</string>
+    <string name="dashboard_astuce">Touchez « à risque élevé » pour voir ces réservations.</string>
+    <string name="btn_nouvelle_prediction">Nouvelle prédiction</string>
+    <string name="btn_reservations">Réservations</string>
+
+    <string name="menu_statistiques">Statistiques</string>
+    <string name="menu_a_propos">À propos</string>
+    <string name="menu_deconnexion">Déconnexion</string>
+    <string name="a_propos_titre">À propos de Smart-Booking</string>
+    <string name="a_propos_texte">Projet EMSI 4IIR, Groupe 9 : CHEIKH Mahmoud, MAAROUF Qamar, MOUNTASSIR Ikram.\n\nLa probabilité d\'annulation vient d\'une régression logistique entraînée sur 119 390 réservations de deux hôtels portugais (2015-2017). Elle fait %1$s %% de bonnes prédictions sur la période de test.</string>
+    <string name="deconnexion_titre">Déconnexion</string>
+    <string name="deconnexion_question">Voulez-vous vous déconnecter ?</string>
+
+    <string name="stats_titre">Statistiques</string>
+    <string name="stats_annee">Année</string>
+    <string name="stats_col_mois">Mois</string>
+    <string name="stats_col_resa">Résa.</string>
+    <string name="stats_col_annul">Annul.</string>
+    <string name="stats_col_taux">Taux</string>
+    <string name="stats_col_temp">Temp.</string>
+    <string name="stats_col_pluie">Pluie</string>
+    <string name="stats_source">Chiffres réels de notre dataset intégré : réservations et météo de Lisbonne (City Hotel) ou de Faro (Resort Hotel). Pluie = % des jours avec au moins 1 mm.</string>
+    <string name="stats_total">Total : %1$d réservations, %2$d annulations (%3$s %%)</string>
+
+    <!-- ===== MAAROUF Qamar : prédiction et résultat ===== -->
+    <string name="prediction_titre">Nouvelle prédiction</string>
+    <string name="prediction_client">Client</string>
+    <string name="prediction_nom">Nom du client</string>
+    <string name="prediction_sejour">Séjour</string>
+    <string name="prediction_date">Choisir la date d\'arrivée</string>
+    <string name="prediction_nuits_semaine">Nuits en semaine</string>
+    <string name="prediction_nuits_weekend">Nuits en week-end</string>
+    <string name="prediction_adultes">Adultes</string>
+    <string name="prediction_enfants">Enfants</string>
+    <string name="prediction_prix">Prix moyen d\'une nuit (€)</string>
+    <string name="prediction_reservation">Réservation</string>
+    <string name="prediction_depot">Type de dépôt</string>
+    <string name="depot_sans">Sans dépôt</string>
+    <string name="depot_non_remboursable">Non remboursable</string>
+    <string name="depot_remboursable">Remboursable</string>
+    <string name="prediction_segment">Segment de marché</string>
+    <string name="prediction_pays">Pays du client</string>
+    <string name="prediction_demandes">Demandes spéciales (lit bébé, étage…)</string>
+    <string name="prediction_profil">Profil du client</string>
+    <string name="prediction_fidele">Client fidèle (déjà venu à l\'hôtel)</string>
+    <string name="prediction_parking">Place de parking demandée</string>
+    <string name="prediction_deja_annule">A déjà annulé une réservation</string>
+    <string name="btn_predire">Prédire</string>
+    <string name="prediction_erreur_nom">Saisissez le nom du client</string>
+    <string name="prediction_erreur_date">Choisissez la date d\'arrivée</string>
+    <string name="prediction_erreur_nombre">Remplissez les nuits, les personnes et le prix</string>
+    <string name="prediction_erreur_nuits">Le séjour doit compter au moins une nuit</string>
+    <string name="prediction_erreur_personnes">Il faut au moins une personne</string>
+
+    <string name="resultat_titre">Résultat de la prédiction</string>
+    <string name="resultat_probabilite">Probabilité d\'annulation</string>
+    <string name="resultat_niveau">Risque %1$s</string>
+    <string name="resultat_sejour">%1$s · arrivée le %2$s · %3$d nuit(s) · réservé %4$d jours avant</string>
+    <string name="resultat_conseil">Recommandation</string>
+    <string name="conseil_faible">Réservation fiable : une confirmation par e-mail suffit.</string>
+    <string name="conseil_moyen">Envoyer un rappel au client 7 jours avant l\'arrivée et lui demander de confirmer sa venue.</string>
+    <string name="conseil_eleve">Appeler le client avant l\'arrivée pour confirmer, et garder des clients en liste d\'attente pour relouer vite la chambre en cas d\'annulation.</string>
+    <string name="resultat_pourquoi">Pourquoi ce résultat ?</string>
+    <string name="resultat_hausse">Ce qui augmente le risque</string>
+    <string name="resultat_baisse">Ce qui diminue le risque</string>
+    <string name="btn_enregistrer">Enregistrer</string>
+    <string name="btn_nouvelle_saisie">Nouvelle saisie</string>
+    <string name="resultat_enregistrer_titre">Enregistrer la réservation</string>
+    <string name="resultat_enregistrer_question">Ajouter la réservation de %1$s à la liste ?</string>
+
+    <!-- ===== MOUNTASSIR Ikram : liste et détail des réservations ===== -->
+    <string name="resa_titre">Réservations</string>
+    <string name="resa_filtre">Niveau de risque</string>
+    <string name="resa_compteur">%1$d réservation(s) · appui long pour plus d\'actions</string>
+    <string name="resa_vide">Aucune réservation pour ce filtre.</string>
+    <string name="resa_ligne1">N°%1$d · %2$s — %3$d %%</string>
+    <string name="resa_ligne2">%1$s · %2$s · risque %3$s · %4$s</string>
+    <string name="resa_ajoutee">Réservation n°%1$d enregistrée</string>
+    <string name="resa_confirmee">Réservation de %1$s confirmée</string>
+    <string name="resa_supprimer_titre">Supprimer</string>
+    <string name="resa_supprimer_question">Supprimer la réservation n°%1$d de %2$s ?</string>
+    <string name="popup_detail">Voir le détail</string>
+    <string name="popup_confirmer">Marquer confirmée</string>
+    <string name="popup_supprimer">Supprimer</string>
+
+    <string name="detail_titre">Détail de la réservation</string>
+    <string name="detail_numero">Réservation n°%1$d</string>
+    <string name="detail_client">Client</string>
+    <string name="detail_hotel">Hôtel</string>
+    <string name="detail_date">Arrivée</string>
+    <string name="detail_delai">Réservée</string>
+    <string name="detail_nuits">Nuits</string>
+    <string name="detail_clients">Personnes</string>
+    <string name="detail_prix">Prix</string>
+    <string name="detail_depot">Dépôt</string>
+    <string name="detail_segment">Segment</string>
+    <string name="detail_pays">Pays</string>
+    <string name="detail_profil">Profil</string>
+    <string name="detail_proba">Probabilité</string>
+    <string name="detail_niveau">Niveau</string>
+    <string name="detail_statut">Statut</string>
+    <string name="detail_rappel">Rappel</string>
+    <string name="detail_aucun_rappel">Aucun rappel prévu</string>
+    <string name="detail_statut_change">Statut : %1$s</string>
+    <string name="detail_rappel_ok">Rappel planifié</string>
+    <string name="btn_confirmer">Confirmée</string>
+    <string name="btn_annuler">Annulée</string>
+    <string name="btn_rappel">Planifier un rappel du client</string>
+    <string name="btn_retour">Retour</string>
+</resources>

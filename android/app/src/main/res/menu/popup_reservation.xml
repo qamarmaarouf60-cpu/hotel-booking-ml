@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : menu/popup_reservation.xml
+    Responsable : MOUNTASSIR Ikram
+-->
+<!-- PopupMenu affiché par un appui long sur une réservation -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/popup_detail" android:title="@string/popup_detail" />
+    <item android:id="@+id/popup_confirmer" android:title="@string/popup_confirmer" />
+    <item android:id="@+id/popup_supprimer" android:title="@string/popup_supprimer" />
+</menu>

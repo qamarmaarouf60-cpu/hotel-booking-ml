@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : layout/activity_detail_reservation.xml
+    Responsable : MOUNTASSIR Ikram
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        style="@style/BarreOutils"
+        app:title="@string/detail_titre" />
+
+    <ScrollView
+        style="@style/Contenu"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout style="@style/Carte">
+
+                <!-- TableLayout : une TableRow par information, la colonne 1 (valeurs) s'étire -->
+                <TableLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:shrinkColumns="1"
+                    android:stretchColumns="1">
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_client" />
+                        <TextView
+                            android:id="@+id/tvValClient"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_hotel" />
+                        <TextView
+                            android:id="@+id/tvValHotel"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_date" />
+                        <TextView
+                            android:id="@+id/tvValDate"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_delai" />
+                        <TextView
+                            android:id="@+id/tvValDelai"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_nuits" />
+                        <TextView
+                            android:id="@+id/tvValNuits"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_clients" />
+                        <TextView
+                            android:id="@+id/tvValClients"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_prix" />
+                        <TextView
+                            android:id="@+id/tvValPrix"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_depot" />
+                        <TextView
+                            android:id="@+id/tvValDepot"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_segment" />
+                        <TextView
+                            android:id="@+id/tvValSegment"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_pays" />
+                        <TextView
+                            android:id="@+id/tvValPays"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_profil" />
+                        <TextView
+                            android:id="@+id/tvValProfil"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_proba" />
+                        <TextView
+                            android:id="@+id/tvValProba"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_niveau" />
+                        <TextView
+                            android:id="@+id/tvValNiveau"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_statut" />
+                        <TextView
+                            android:id="@+id/tvValStatut"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                    <TableRow>
+                        <TextView
+                            style="@style/CelluleTitre"
+                            android:text="@string/detail_rappel" />
+                        <TextView
+                            android:id="@+id/tvValRappel"
+                            style="@style/CelluleValeur" />
+                    </TableRow>
+
+                </TableLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnConfirmer"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_confirmer"
+                    app:backgroundTint="@color/risque_faible"
+                    app:cornerRadius="12dp" />
+
+                <Button
+                    android:id="@+id/btnAnnuler"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_annuler"
+                    app:backgroundTint="@color/risque_eleve"
+                    app:cornerRadius="12dp" />
+            </LinearLayout>
+
+                <Button
+                    android:id="@+id/btnRappel"
+                    android:layout_width="match_parent"
+                    android:layout_height="54dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/btn_rappel"
+                    android:textSize="16sp"
+                    android:textColor="@color/or"
+                    app:backgroundTint="@color/graphite"
+                    app:cornerRadius="12dp" />
+
+            <Button
+                android:id="@+id/btnRetour"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:textColor="@color/or_fonce"
+                    app:strokeColor="@color/or"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:text="@string/btn_retour"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

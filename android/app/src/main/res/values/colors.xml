@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : values/colors.xml
+    Responsable : MAAROUF Qamar
+-->
+<!-- Palette « premium » : graphite (anthracite) et or, fonds gris clair chaud -->
+<resources>
+    <color name="graphite">#24262B</color>
+    <color name="graphite_fonce">#16171A</color>
+    <color name="graphite_clair">#3A3D44</color>
+    <color name="or">#C9A54E</color>
+    <color name="or_fonce">#9C7A2E</color>
+    <color name="or_clair">#F6F0E1</color>
+    <color name="fond">#F3F2EF</color>
+    <color name="fond_ligne">#F8F6F1</color>
+    <color name="blanc">#FFFFFF</color>
+    <color name="texte">#1E1F23</color>
+    <color name="texte_secondaire">#6E6F75</color>
+    <color name="texte_sur_sombre">#B9B7B0</color>
+    <color name="bordure">#E4E0D6</color>
+    <color name="risque_faible">#3E8E6A</color>
+    <color name="risque_moyen">#C08A2B</color>
+    <color name="risque_eleve">#B0473D</color>
+</resources>

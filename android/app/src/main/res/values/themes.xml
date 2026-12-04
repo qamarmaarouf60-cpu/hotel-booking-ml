@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Projet      : Smart-Booking (Groupe 9)
+    Fichier     : values/themes.xml
+    Responsable : MAAROUF Qamar
+-->
+<resources>
+    <!-- Thème commun : pas d'ActionBar, chaque écran a sa propre Toolbar -->
+    <style name="Theme.SmartBooking" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/or_fonce</item>
+        <item name="colorOnPrimary">@color/blanc</item>
+        <item name="colorSecondary">@color/or</item>
+        <item name="colorOutline">@color/or</item>
+        <item name="android:windowBackground">@color/graphite_fonce</item>
+        <item name="android:statusBarColor">@color/graphite_fonce</item>
+        <item name="android:navigationBarColor">@color/graphite_fonce</item>
+    </style>
+
+    <!-- Toolbar anthracite, titre blanc, sous-titre doré -->
+    <style name="BarreOutils">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">?attr/actionBarSize</item>
+        <item name="android:background">@color/graphite</item>
+        <item name="titleTextColor">@color/blanc</item>
+        <item name="subtitleTextColor">@color/or</item>
+        <item name="android:theme">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
+        <item name="popupTheme">@style/ThemeOverlay.Material3.Light</item>
+    </style>
+
+    <!-- Zone de contenu claire sous la Toolbar -->
+    <style name="Contenu">
+        <item name="android:background">@color/fond</item>
+    </style>
+
+    <style name="Carte">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_carte</item>
+        <item name="android:padding">18dp</item>
+        <item name="android:layout_marginBottom">14dp</item>
+    </style>
+
+    <!-- Titres de cartes : petites capitales dorées -->
+    <style name="TitreCarte">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textColor">@color/or_fonce</item>
+        <item name="android:layout_marginBottom">8dp</item>
+    </style>
+
+    <style name="Etiquette">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/texte_secondaire</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:layout_marginBottom">3dp</item>
+    </style>
+
+    <style name="Champ">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">50dp</item>
+        <item name="android:background">@drawable/bg_champ</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/texte</item>
+    </style>
+
+    <style name="CelluleTitre">
+        <item name="android:textColor">@color/texte_secondaire</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+        <item name="android:paddingEnd">14dp</item>
+    </style>
+
+    <style name="CelluleValeur">
+        <item name="android:textColor">@color/texte</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+</resources>
