@@ -28,7 +28,7 @@
             android:layout_height="48dp"
             android:layout_weight="1"
             android:autofillHints=""
-            android:background="@drawable/bg_recherche"
+            android:background="@drawable/bg_carte"
             android:drawablePadding="10dp"
             android:hint="@string/reservations_recherche"
             android:imeOptions="actionSearch"
@@ -68,35 +68,42 @@
                 android:layout_height="10dp"
                 android:layout_gravity="top|end"
                 android:layout_margin="7dp"
-                android:background="@drawable/bg_badge"
+                android:background="@drawable/badge_risque"
                 android:backgroundTint="@color/navy"
                 android:visibility="gone" />
         </FrameLayout>
     </LinearLayout>
 
-    <!-- Filtre par risque : RadioButtons en forme de pilules -->
-    <HorizontalScrollView
+    <!-- Filtre par niveau de risque (Spinner) -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/marge_ecran"
+        android:paddingTop="14dp"
+        android:paddingEnd="@dimen/marge_ecran"
+        android:paddingBottom="4dp">
 
-        <RadioGroup
-            android:id="@+id/rgRisque"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checkedButton="@+id/rbTous"
-            android:orientation="horizontal"
-            android:paddingStart="@dimen/marge_ecran"
-            android:paddingTop="14dp"
-            android:paddingEnd="@dimen/marge_ecran"
-            android:paddingBottom="4dp">
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_pastille"
+            android:backgroundTint="@color/danger_fond"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            android:src="@drawable/ic_warning"
+            app:tint="@color/danger" />
 
-            <RadioButton android:id="@+id/rbTous" style="@style/Pilule" android:text="Tous" />
-            <RadioButton android:id="@+id/rbFaible" style="@style/Pilule" android:text="Risque faible" />
-            <RadioButton android:id="@+id/rbMoyen" style="@style/Pilule" android:text="Risque moyen" />
-            <RadioButton android:id="@+id/rbEleve" style="@style/Pilule" android:text="Risque élevé" />
-        </RadioGroup>
-    </HorizontalScrollView>
+        <Spinner
+            android:id="@+id/spRisque"
+            style="@style/ListeDeroulante"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:contentDescription="Filtre par niveau de risque" />
+    </LinearLayout>
 
     <!-- Nombre de résultats + filtres actifs -->
     <LinearLayout

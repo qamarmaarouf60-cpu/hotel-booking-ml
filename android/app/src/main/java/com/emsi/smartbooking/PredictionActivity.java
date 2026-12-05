@@ -23,7 +23,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class PredictionActivity extends BaseActivity {
+public class PredictionActivity extends EcranConnecte {
 
     private TextInputLayout tilNom, tilDate, tilNuitsSemaine, tilNuitsWeekend, tilPrix, tilAdultes, tilEnfants;
     private TextInputEditText etNom, etDate, etNuitsSemaine, etNuitsWeekend, etPrix, etAdultes, etEnfants;
@@ -32,6 +32,9 @@ public class PredictionActivity extends BaseActivity {
     private RadioGroup rgDepot;
     private MaterialButton btnPredire;
     private ProgressBar chargement;
+
+    /** Mis à true par le Résultat (« Nouvelle saisie ») : le formulaire est vidé au retour. */
+    static boolean viderAuRetour = false;
 
     // Date d'arrivée choisie (gardée lors de la rotation de l'écran)
     private int annee = -1, mois, jour;
@@ -107,6 +110,31 @@ public class PredictionActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         attente(false);    // retour depuis « Modifier » : le bouton redevient actif
+        if (viderAuRetour) {
+            viderAuRetour = false;
+            vider();
+        }
+    }
+
+    /** Remet le formulaire à zéro (après « Nouvelle saisie »). */
+    private void vider() {
+        etNom.setText("");
+        etDate.setText("");
+        annee = -1;
+        etPrix.setText("");
+        etAdultes.setText("2");
+        etEnfants.setText("0");
+        etNuitsSemaine.setText("2");
+        etNuitsWeekend.setText("1");
+        spHotel.setSelection(0);
+        spDemandes.setSelection(0);
+        spSegment.setSelection(0);
+        spPays.setSelection(0);
+        rgDepot.check(R.id.rbSansDepot);
+        cbFidele.setChecked(false);
+        cbDejaAnnule.setChecked(false);
+        cbParking.setChecked(false);
+        etNom.requestFocus();
     }
 
     private void choisirDate() {

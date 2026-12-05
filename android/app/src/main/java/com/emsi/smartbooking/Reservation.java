@@ -18,7 +18,7 @@ public class Reservation {
     public static final String[] PAYS = {"Portugal", "Royaume-Uni", "France", "Espagne", "Allemagne", "Autre pays"};
     public static final String[] DEMANDES = {"0", "1", "2", "3", "4", "5"};
 
-    public static final String EXTRA_ID = "reservation_id";
+    public static final String EXTRA_ID = "booking_id";
 
     // Clés des extras (Prédiction -> Résultat)
     public static final String EXTRA_NOM = "nom";

@@ -17,7 +17,7 @@ import com.emsi.smartbooking.data.ReservationRepository;
 import com.emsi.smartbooking.ui.AnneauView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public class ResultatActivity extends BaseActivity {
+public class ResultatActivity extends EcranConnecte {
 
     private Reservation r;
 
@@ -58,10 +58,9 @@ public class ResultatActivity extends BaseActivity {
 
         findViewById(R.id.btnEnregistrer).setOnClickListener(v -> confirmerEnregistrement());
         findViewById(R.id.btnModifier).setOnClickListener(v -> finish());   // retour au formulaire rempli
+        // Nouvelle saisie : retour au formulaire (finish), qui est vidé
         findViewById(R.id.btnNouvelle).setOnClickListener(v -> {
-            Intent i = new Intent(this, PredictionActivity.class);
-            i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            startActivity(i);
+            PredictionActivity.viderAuRetour = true;
             finish();
         });
     }
@@ -77,7 +76,7 @@ public class ResultatActivity extends BaseActivity {
                     r.id = (int) id;
                     Toast.makeText(this, getString(R.string.resultat_enregistree, r.numero()), Toast.LENGTH_LONG).show();
                     Intent i = new Intent(this, ReservationsActivity.class);
-                    i.putExtra(ReservationsActivity.EXTRA_NOUVELLE, (int) id);
+                    i.putExtra(Reservation.EXTRA_ID, (int) id);   // putExtra("booking_id")
                     i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                     startActivity(i);
                     finish();

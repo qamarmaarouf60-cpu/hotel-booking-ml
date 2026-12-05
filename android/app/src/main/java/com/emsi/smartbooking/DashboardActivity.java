@@ -9,7 +9,6 @@ package com.emsi.smartbooking;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
@@ -33,7 +32,7 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Locale;
 
-public class DashboardActivity extends BaseActivity {
+public class DashboardActivity extends EcranConnecte {
 
     public static final String EXTRA_HOTEL = "hotel";            // 0 = tous, 1 = City, 2 = Resort
     public static final String[] HOTELS = {"Tous les hôtels", "City Hotel (Lisbonne)", "Resort Hotel (Faro)"};
@@ -51,7 +50,7 @@ public class DashboardActivity extends BaseActivity {
         depot = new ReservationRepository(this);
 
         // Nom reçu de la connexion (getStringExtra), sinon celui de la session
-        String nom = getIntent().getStringExtra(LoginActivity.EXTRA_IDENTIFIANT);
+        String nom = getIntent().getStringExtra(LoginActivity.EXTRA_USERNAME);
         if (nom == null) nom = session.admin().nomComplet;
         int heure = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         ((TextView) findViewById(R.id.tvSalut)).setText(heure >= 5 && heure < 18 ? "Bonjour," : "Bonsoir,");
@@ -79,6 +78,9 @@ public class DashboardActivity extends BaseActivity {
                 v -> ouvrirStatistiques());
         findViewById(R.id.btnToutesAlertes).setOnClickListener(v -> ouvrirReservations(Risque.ELEVE, null));
         findViewById(R.id.btnToutesResa).setOnClickListener(v -> ouvrirReservations(null, null));
+        // Carte « Réservations à risque » : ouvre la liste filtrée sur le risque élevé
+        findViewById(R.id.kpiRisque).setOnClickListener(v -> ouvrirReservations(Risque.ELEVE, null));
+        findViewById(R.id.kpiRisque).setForeground(getDrawable(R.drawable.effet_clic));
         findViewById(R.id.carteAttente).setOnClickListener(v -> ouvrirReservations(null, Statut.EN_ATTENTE));
     }
 
@@ -205,9 +207,8 @@ public class DashboardActivity extends BaseActivity {
     // ---------- menu : notifications, profil ----------
 
     @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_dashboard_actions, menu);
-        return super.onCreateOptionsMenu(menu);
+    protected int hotelChoisi() {
+        return hotel();
     }
 
     @Override

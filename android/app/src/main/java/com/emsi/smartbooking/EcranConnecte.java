@@ -1,6 +1,6 @@
 /*
  * Projet      : Smart-Booking (Groupe 9)
- * Fichier     : BaseActivity.java
+ * Fichier     : EcranConnecte.java (classe mère, pas une activité déclarée : elle est abstraite)
  * Responsable : CHEIKH Mahmoud
  * Rôle        : code commun aux écrans connectés : vérification de la session,
  *               Toolbar, menu (Tableau de bord, Statistiques, À propos, Déconnexion)
@@ -19,7 +19,7 @@ import androidx.appcompat.widget.Toolbar;
 import com.emsi.smartbooking.data.Session;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-public abstract class BaseActivity extends AppCompatActivity {
+public abstract class EcranConnecte extends AppCompatActivity {
 
     protected Session session;
 
@@ -45,8 +45,11 @@ public abstract class BaseActivity extends AppCompatActivity {
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_principal, menu);
-        if (this instanceof DashboardActivity) menu.findItem(R.id.menu_dashboard).setVisible(false);
+        getMenuInflater().inflate(R.menu.menu_dashboard, menu);
+        boolean tableauDeBord = this instanceof DashboardActivity;
+        menu.findItem(R.id.menu_dashboard).setVisible(!tableauDeBord);
+        menu.findItem(R.id.menu_notifications).setVisible(tableauDeBord);
+        menu.findItem(R.id.menu_profil).setVisible(tableauDeBord);
         if (this instanceof StatistiquesActivity) menu.findItem(R.id.menu_statistiques).setVisible(false);
         return true;
     }
@@ -65,7 +68,9 @@ public abstract class BaseActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.menu_statistiques) {
-            startActivity(new Intent(this, StatistiquesActivity.class));
+            Intent i = new Intent(this, StatistiquesActivity.class);
+            i.putExtra(DashboardActivity.EXTRA_HOTEL, hotelChoisi());   // putExtra("hotel")
+            startActivity(i);
             return true;
         }
         if (id == R.id.menu_a_propos) {
@@ -81,6 +86,11 @@ public abstract class BaseActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    /** Hôtel à transmettre aux Statistiques (0 = tous) ; le tableau de bord donne celui de son Spinner. */
+    protected int hotelChoisi() {
+        return 0;
     }
 
     protected void confirmerDeconnexion() {

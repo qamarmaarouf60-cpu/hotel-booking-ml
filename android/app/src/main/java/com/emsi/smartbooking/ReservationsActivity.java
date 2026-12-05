@@ -18,7 +18,7 @@ import android.widget.AdapterView;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.PopupMenu;
-import android.widget.RadioGroup;
+import android.util.Log;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,20 +30,20 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class ReservationsActivity extends BaseActivity {
+public class ReservationsActivity extends EcranConnecte {
 
     public static final String EXTRA_RISQUE = "risque";
     public static final String EXTRA_STATUT = "statut";
-    public static final String EXTRA_NOUVELLE = "nouvelle";
 
     private static final String[] PERIODES = {"Toutes les dates", "Aujourd'hui", "Cette semaine", "Ce mois-ci", "Date précise…"};
+    private static final String[] RISQUES = {"Tous les niveaux de risque", "Risque faible", "Risque moyen", "Risque élevé"};
     private static final String[] STATUTS = {"Tous les statuts", Statut.EN_ATTENTE, Statut.CONFIRMEE, Statut.ANNULEE, Statut.TERMINEE};
 
     private final ArrayList<Reservation> liste = new ArrayList<>();
     private ReservationAdapter adapter;
     private ReservationRepository depot;
     private EditText etRecherche;
-    private RadioGroup rgRisque;
+    private Spinner spRisque;
     private TextView tvResume;
 
     // Filtres (gardés lors de la rotation)
@@ -59,7 +59,8 @@ public class ReservationsActivity extends BaseActivity {
         depot = new ReservationRepository(this);
 
         etRecherche = findViewById(R.id.etRecherche);
-        rgRisque = findViewById(R.id.rgRisque);
+        spRisque = findViewById(R.id.spRisque);
+        Ui.remplir(spRisque, RISQUES);
         tvResume = findViewById(R.id.tvResume);
         ListView lv = findViewById(R.id.listeReservations);
 
@@ -78,14 +79,23 @@ public class ReservationsActivity extends BaseActivity {
             // Filtres reçus du tableau de bord (getIntExtra / getStringExtra)
             hotel = getIntent().getIntExtra(DashboardActivity.EXTRA_HOTEL, 0);
             String risque = getIntent().getStringExtra(EXTRA_RISQUE);
-            if (Risque.ELEVE.equals(risque)) rgRisque.check(R.id.rbEleve);
-            else if (Risque.MOYEN.equals(risque)) rgRisque.check(R.id.rbMoyen);
-            else if (Risque.FAIBLE.equals(risque)) rgRisque.check(R.id.rbFaible);
+            if (Risque.FAIBLE.equals(risque)) spRisque.setSelection(1);
+            else if (Risque.MOYEN.equals(risque)) spRisque.setSelection(2);
+            else if (Risque.ELEVE.equals(risque)) spRisque.setSelection(3);
             String s = getIntent().getStringExtra(EXTRA_STATUT);
             for (int i = 1; i < STATUTS.length; i++) if (STATUTS[i].equals(s)) statut = i;
         }
 
-        rgRisque.setOnCheckedChangeListener((g, id) -> charger());
+        spRisque.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                charger();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
         etRecherche.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {
@@ -110,7 +120,7 @@ public class ReservationsActivity extends BaseActivity {
             return true;
         });
 
-        int nouvelle = getIntent().getIntExtra(EXTRA_NOUVELLE, -1);
+        int nouvelle = getIntent().getIntExtra(Reservation.EXTRA_ID, -1);   // getIntExtra("booking_id")
         if (savedInstanceState == null && nouvelle != -1) {
             lv.post(() -> {
                 for (int i = 0; i < liste.size(); i++) if (liste.get(i).id == nouvelle) lv.setSelection(i);
@@ -128,18 +138,44 @@ public class ReservationsActivity extends BaseActivity {
         out.putString("dateAffichee", dateAffichee);
     }
 
+    // ---------- Cycle de vie (messages visibles dans Logcat, filtre « Reservations ») ----------
+
+    private static final String TAG = "Reservations";
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        Log.d(TAG, "onStart : l'écran devient visible");
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
-        if (adapter != null) charger();    // un statut a pu changer dans le détail
+        Log.d(TAG, "onResume : liste actualisée");
+        if (adapter != null) charger();    // un statut a pu changer dans le détail -> notifyDataSetChanged()
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        Log.d(TAG, "onPause : l'écran passe au second plan");
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        Log.d(TAG, "onStop : l'écran n'est plus visible");
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        Log.d(TAG, "onDestroy : activité détruite (retour ou rotation de l'écran)");
     }
 
     private String risqueChoisi() {
-        int id = rgRisque.getCheckedRadioButtonId();
-        if (id == R.id.rbFaible) return Risque.FAIBLE;
-        if (id == R.id.rbMoyen) return Risque.MOYEN;
-        if (id == R.id.rbEleve) return Risque.ELEVE;
-        return null;
+        int p = spRisque.getSelectedItemPosition();
+        return p <= 0 ? null : Risque.NIVEAUX[p - 1];   // Faible, Moyen, Élevé
     }
 
     /** Recharge la liste avec la recherche et les filtres, puis notifyDataSetChanged(). */
@@ -171,7 +207,7 @@ public class ReservationsActivity extends BaseActivity {
         periode = 0;
         dateIso = "";
         etRecherche.setText("");
-        rgRisque.check(R.id.rbTous);
+        spRisque.setSelection(0);
         charger();
     }
 
@@ -219,15 +255,12 @@ public class ReservationsActivity extends BaseActivity {
         PopupMenu popup = new PopupMenu(this, ancre);
         popup.getMenuInflater().inflate(R.menu.popup_reservation, popup.getMenu());
         popup.getMenu().findItem(R.id.popup_confirmer).setVisible(!Statut.CONFIRMEE.equals(r.statut));
-        popup.getMenu().findItem(R.id.popup_annuler).setVisible(!Statut.ANNULEE.equals(r.statut));
         popup.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
             if (id == R.id.popup_details) {
                 ouvrirDetail(r.id);
             } else if (id == R.id.popup_confirmer) {
                 changerStatut(r, Statut.CONFIRMEE);
-            } else if (id == R.id.popup_annuler) {
-                changerStatut(r, Statut.ANNULEE);
             } else if (id == R.id.popup_supprimer) {
                 confirmerSuppression(r);
             }

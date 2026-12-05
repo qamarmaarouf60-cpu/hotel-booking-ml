@@ -10,7 +10,7 @@
 <com.google.android.material.appbar.MaterialToolbar
     android:id="@+id/toolbar"
     style="@style/BarreOutils" />
-<androidx.core.widget.NestedScrollView
+<ScrollView
     android:id="@+id/defilement"
     android:layout_width="match_parent"
     android:layout_height="0dp"
@@ -29,8 +29,11 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical">
 <TextView android:id="@+id/tvClient" style="@style/Texte.CarteTitre" android:layout_width="wrap_content" android:layout_height="wrap_content" />
 <TextView android:id="@+id/tvHotelDate" style="@style/Texte.Secondaire" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-<com.emsi.smartbooking.ui.AnneauView android:id="@+id/anneau" android:layout_width="190dp" android:layout_height="190dp" android:layout_marginTop="16dp" />
-<TextView android:id="@+id/tvRisque" style="@style/Badge" android:layout_marginTop="14dp" android:paddingStart="16dp" android:paddingTop="6dp" android:paddingEnd="16dp" android:paddingBottom="6dp" android:textSize="13sp" />
+<!-- FrameLayout : le badge de risque est posé sur le bas du cercle -->
+<FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+<com.emsi.smartbooking.ui.AnneauView android:id="@+id/anneau" android:layout_width="190dp" android:layout_height="206dp" android:paddingBottom="16dp" />
+<TextView android:id="@+id/tvRisque" style="@style/Badge" android:layout_gravity="bottom|center_horizontal" android:elevation="2dp" android:paddingStart="16dp" android:paddingTop="6dp" android:paddingEnd="16dp" android:paddingBottom="6dp" android:textSize="13sp" />
+</FrameLayout>
 <TextView style="@style/Texte.Label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="center" android:text="@string/resultat_probabilite" />
 </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
@@ -69,5 +72,5 @@
 </com.google.android.material.card.MaterialCardView><com.google.android.material.button.MaterialButton android:layout_height="@dimen/hauteur_bouton" android:id="@+id/btnEnregistrer" android:layout_width="match_parent" android:layout_marginTop="24dp" android:text="@string/resultat_enregistrer" app:icon="@drawable/ic_check_circle" app:iconGravity="textStart" />
 <com.google.android.material.button.MaterialButton android:layout_height="@dimen/hauteur_bouton" android:id="@+id/btnModifier" style="@style/Bouton.Secondaire" android:layout_width="match_parent" android:layout_marginTop="10dp" android:text="@string/resultat_modifier" app:icon="@drawable/ic_edit" app:iconGravity="textStart" />
 <com.google.android.material.button.MaterialButton android:id="@+id/btnNouvelle" style="@style/Bouton.Texte" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="6dp" android:text="@string/resultat_nouvelle" app:icon="@drawable/ic_refresh" app:iconGravity="textStart" /></LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</ScrollView>
 </LinearLayout>

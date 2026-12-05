@@ -17,7 +17,7 @@ Le mot de passe est enregistré haché (PBKDF2 + sel), jamais en clair.
 |---|---|---|---|
 | ![Connexion](docs/screenshots/01_login.png) | ![Tableau de bord](docs/screenshots/06_dashboard.png) | ![Prédiction](docs/screenshots/09_prediction_rempli.png) | ![Résultat](docs/screenshots/10_resultat.png) |
 
-| Réservations | Détail | Statistiques | Nouvel administrateur |
+| Réservations | Détail | Statistiques | Ajout d'un administrateur (écran de connexion) |
 |---|---|---|---|
 | ![Réservations](docs/screenshots/11_reservations.png) | ![Détail](docs/screenshots/14_detail.png) | ![Statistiques](docs/screenshots/15_statistiques.png) | ![Inscription](docs/screenshots/03_inscription_vide.png) |
 
@@ -25,24 +25,23 @@ Le mot de passe est enregistré haché (PBKDF2 + sel), jamais en clair.
 
 | | Activité | Rôle | Responsable |
 |---|---|---|---|
-| 1 | `LoginActivity` | Connexion (e-mail ou identifiant), afficher / masquer le mot de passe, « Se souvenir de moi », chargement | CHEIKH Mahmoud |
-| + | `RegisterActivity` | **Ajouter un administrateur** depuis la connexion ; la création est validée par un administrateur existant | CHEIKH Mahmoud |
+| 1 | `LoginActivity` | Connexion (e-mail ou identifiant), afficher / masquer le mot de passe, « Se souvenir de moi », Toast d'erreur, chargement ; **ajout d'un administrateur sur le même écran**, validé par un administrateur existant | CHEIKH Mahmoud |
 | 2 | `DashboardActivity` | Sélecteur d'hôtel, 4 KPI + en attente, graphique des réservations, graphique des annulations, réservations à surveiller, prochaines arrivées, actions rapides, notifications, profil (changer le mot de passe) | CHEIKH Mahmoud |
 | 3 | `PredictionActivity` | Formulaire en 6 cartes : client, hôtel (Spinner, DatePickerDialog), séjour, voyageurs (CheckBox), dépôt (RadioButton), marché ; validation de chaque champ | MAAROUF Qamar |
 | 4 | `ResultatActivity` | Indicateur circulaire de la probabilité, badge de risque, recommandation, raisons du modèle, résumé (TableLayout), enregistrement avec AlertDialog | MAAROUF Qamar |
-| 5 | `ReservationsActivity` | ListView + ArrayAdapter, recherche, filtres (risque, hôtel, statut, date), PopupMenu (détails, confirmer, annuler, supprimer), état vide | MOUNTASSIR Ikram |
+| 5 | `ReservationsActivity` | ListView + ArrayAdapter, filtre par risque (Spinner), recherche, filtres hôtel / statut / date, PopupMenu (voir le détail, marquer confirmée, supprimer), cycle de vie redéfini, état vide | MOUNTASSIR Ikram |
 | 6 | `DetailReservationActivity` | Aperçu, prédiction, hôtel, informations, changement de statut (Spinner), rappel client (DatePicker + TimePicker) | MOUNTASSIR Ikram |
 | 7 | `StatistiquesActivity` | Filtres hôtel / année, 4 KPI, histogramme mensuel, courbe du taux d'annulation, comparaison des hôtels, tableau mensuel avec la météo (TableLayout) | CHEIKH Mahmoud |
 
-Chaque fichier Java et XML commence par un en-tête avec son responsable.
+**7 activités**, comme dans la fiche de conception. Chaque fichier Java et XML commence par un en-tête avec son responsable.
 
 ## Organisation du code
 
 ```
 com.emsi.smartbooking
-├── LoginActivity, RegisterActivity, DashboardActivity, PredictionActivity,
-│   ResultatActivity, ReservationsActivity, DetailReservationActivity, StatistiquesActivity
-├── BaseActivity        session + Toolbar + menu communs aux écrans connectés
+├── LoginActivity, DashboardActivity, PredictionActivity, ResultatActivity,
+│   ReservationsActivity, DetailReservationActivity, StatistiquesActivity   (7 activités)
+├── EcranConnecte       classe mère abstraite : session + Toolbar + menu_dashboard.xml
 ├── Reservation, Statut, Risque (seuils 30 % / 70 % modifiables), Modele (régression logistique)
 ├── ReservationAdapter  ArrayAdapter de la ListView
 ├── DonneesFictives     30 réservations de démonstration + statistiques réelles du dataset
@@ -51,6 +50,21 @@ com.emsi.smartbooking
 │                       Session (SharedPreferences), MotDePasse (PBKDF2), Admin
 └── ui/                 GraphiqueView (courbe / barres), AnneauView (cercle de probabilité)
 ```
+
+## Navigation (identique à la fiche de conception)
+
+| De | Action | Vers | Données transmises |
+|---|---|---|---|
+| Login | Se connecter | Dashboard | `putExtra("username")` |
+| Dashboard | Nouvelle prédiction | Prediction | `putExtra("hotel")` |
+| Dashboard | Réservations / carte « Risque élevé » | Reservations | `putExtra("hotel")`, `putExtra("risque")` |
+| Dashboard | Menu → Statistiques | Statistiques | `putExtra("hotel")` |
+| Prediction | Prédire | Resultat | les informations saisies (plusieurs `putExtra`) |
+| Resultat | Enregistrer → confirmer (AlertDialog) | Reservations | `putExtra("booking_id")` |
+| Resultat | Nouvelle saisie / flèche retour | Prediction | aucune (`finish()`) |
+| Reservations | Clic ou « Voir le détail » (PopupMenu) | Detail | `putExtra("booking_id")` |
+| Detail | Retour / flèche | Reservations | liste actualisée dans `onResume()` (`notifyDataSetChanged()`) |
+| Toutes sauf Login | Menu → Déconnexion → confirmer | Login | pile vidée (`FLAG_ACTIVITY_CLEAR_TASK`) |
 
 ## Données
 

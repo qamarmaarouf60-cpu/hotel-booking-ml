@@ -76,13 +76,13 @@ public class AnneauView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        float taille = Math.min(getWidth(), getHeight());
+        float taille = Math.min(getWidth(), getHeight() - getPaddingBottom());
         float epaisseur = taille * 0.085f;
         pFond.setStrokeWidth(epaisseur);
         pArc.setStrokeWidth(epaisseur);
         pArc.setColor(couleur);
         float m = epaisseur / 2 + dp;
-        float cx = getWidth() / 2f, cy = getHeight() / 2f;
+        float cx = getWidth() / 2f, cy = (getHeight() - getPaddingBottom()) / 2f;
         RectF r = new RectF(cx - taille / 2 + m, cy - taille / 2 + m, cx + taille / 2 - m, cy + taille / 2 - m);
         canvas.drawArc(r, 0, 360, false, pFond);
         canvas.drawArc(r, -90, 360 * valeur, false, pArc);

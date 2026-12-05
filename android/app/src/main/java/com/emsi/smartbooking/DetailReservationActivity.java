@@ -27,7 +27,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Locale;
 
-public class DetailReservationActivity extends BaseActivity {
+public class DetailReservationActivity extends EcranConnecte {
 
     private ReservationRepository depot;
     private Reservation r;

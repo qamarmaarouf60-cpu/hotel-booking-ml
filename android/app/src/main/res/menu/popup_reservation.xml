@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@+id/popup_details" android:title="Voir les détails" />
+    <item android:id="@+id/popup_details" android:title="Voir le détail" />
     <item android:id="@+id/popup_confirmer" android:title="Marquer confirmée" />
-    <item android:id="@+id/popup_annuler" android:title="Annuler la réservation" />
     <item android:id="@+id/popup_supprimer" android:title="Supprimer" />
 </menu>

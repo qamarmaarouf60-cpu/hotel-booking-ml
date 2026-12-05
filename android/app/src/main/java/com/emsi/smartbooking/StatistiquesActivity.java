@@ -23,7 +23,7 @@ import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.Locale;
 
-public class StatistiquesActivity extends BaseActivity {
+public class StatistiquesActivity extends EcranConnecte {
 
     private Spinner spHotel, spAnnee;
     private TableLayout tableMois;

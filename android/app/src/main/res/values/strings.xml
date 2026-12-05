@@ -26,6 +26,7 @@
     <string name="login_pas_de_compte">Nouveau membre de l\'équipe ?</string>
     <string name="login_demo">Compte de démonstration : admin@cityhotel.com · Admin2026</string>
     <string name="login_erreur_vide">Champ obligatoire</string>
+    <string name="login_toast_vide">Saisissez votre identifiant et votre mot de passe</string>
     <string name="login_erreur">Identifiant ou mot de passe incorrect</string>
     <string name="login_oublie_titre">Mot de passe oublié</string>
     <string name="login_oublie_texte">Pour des raisons de sécurité, le mot de passe ne peut pas être récupéré. Demandez à un autre administrateur de vous créer un nouveau compte, ou changez votre mot de passe depuis votre profil une fois connecté.</string>
@@ -48,6 +49,7 @@
     <string name="inscription_admin_identifiant">Identifiant de l\'administrateur</string>
     <string name="inscription_admin_mdp">Mot de passe de l\'administrateur</string>
     <string name="inscription_bouton">CRÉER LE COMPTE</string>
+    <string name="inscription_retour">Retour à la connexion</string>
     <string name="inscription_ok">Compte créé pour %1$s. Il peut maintenant se connecter.</string>
 
     <!-- Tableau de bord -->
@@ -127,7 +129,7 @@
     <string name="resultat_resume">Résumé de la réservation</string>
     <string name="resultat_enregistrer">ENREGISTRER LA RÉSERVATION</string>
     <string name="resultat_modifier">MODIFIER</string>
-    <string name="resultat_nouvelle">Nouvelle prédiction</string>
+    <string name="resultat_nouvelle">Nouvelle saisie</string>
     <string name="resultat_confirmer_titre">Enregistrer la réservation ?</string>
     <string name="resultat_confirmer_message">La réservation de %1$s et sa prédiction (%2$d %%) seront ajoutées à la liste.</string>
     <string name="resultat_enregistree">Réservation %1$s enregistrée</string>

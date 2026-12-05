@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Projet : Smart-Booking (Groupe 9) · Écran 2 : tableau de bord de l'administrateur -->
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/defilement"
     android:layout_width="match_parent"
@@ -66,7 +66,7 @@
 </com.google.android.material.card.MaterialCardView><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:gravity="center_vertical" android:orientation="horizontal">
 <TextView style="@style/Texte.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/dashboard_alertes" /><com.google.android.material.button.MaterialButton android:id="@+id/btnToutesAlertes" style="@style/Bouton.Texte" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="40dp" android:text="@string/voir_tout" android:textColor="@color/or" />
 </LinearLayout><LinearLayout android:id="@+id/listeAlertes" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="-20dp" android:layout_marginEnd="-20dp" android:orientation="vertical" />
-<TextView android:id="@+id/tvAlertesVide" style="@style/Texte.Secondaire" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_recherche" android:padding="16dp" android:text="@string/dashboard_alertes_vide" android:visibility="gone" />
+<TextView android:id="@+id/tvAlertesVide" style="@style/Texte.Secondaire" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/bg_carte" android:padding="16dp" android:text="@string/dashboard_alertes_vide" android:visibility="gone" />
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:gravity="center_vertical" android:orientation="horizontal">
 <TextView style="@style/Texte.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/dashboard_recentes" /><com.google.android.material.button.MaterialButton android:id="@+id/btnToutesResa" style="@style/Bouton.Texte" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="40dp" android:text="@string/voir_tout" android:textColor="@color/or" />
 </LinearLayout><LinearLayout android:id="@+id/listeRecentes" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="-20dp" android:layout_marginEnd="-20dp" android:orientation="vertical" />
@@ -77,4 +77,4 @@
 <include android:id="@+id/actionStatistiques" layout="@layout/vue_action" />
 </LinearLayout>
 </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+</ScrollView>

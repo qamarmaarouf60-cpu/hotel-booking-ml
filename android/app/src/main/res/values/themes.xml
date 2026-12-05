@@ -263,23 +263,13 @@
         <item name="buttonTint">@color/radio_or</item>
         <item name="android:textColor">@color/texte</item>
     </style>
-    <style name="Puce" parent="Widget.Material3.Chip.Filter">
-        <item name="chipBackgroundColor">@color/fond_chip</item>
-        <item name="android:textColor">@color/texte_chip</item>
-        <item name="chipStrokeColor">@color/bordure</item>
-        <item name="chipStrokeWidth">1dp</item>
-        <item name="checkedIconVisible">false</item>
-        <item name="shapeAppearance">@style/Forme.Pilule</item>
-        <item name="android:fontFamily">@font/poppins_medium</item>
-        <item name="android:textSize">13sp</item>
-    </style>
 
     <!-- Spinner (liste déroulante) et son libellé -->
     <style name="ListeDeroulante">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">52dp</item>
         <item name="android:background">@drawable/bg_spinner</item>
-        <item name="android:popupBackground">@drawable/bg_recherche</item>
+        <item name="android:popupBackground">@drawable/bg_carte</item>
         <item name="android:spinnerMode">dropdown</item>
     </style>
     <style name="LibelleChamp">
@@ -300,21 +290,6 @@
         <item name="drawableTint">@color/or</item>
     </style>
 
-    <!-- Filtre en pilule (RadioButton sans rond) -->
-    <style name="Pilule">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">36dp</item>
-        <item name="android:layout_marginEnd">8dp</item>
-        <item name="android:button">@null</item>
-        <item name="android:background">@drawable/bg_pilule</item>
-        <item name="android:gravity">center</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:fontFamily">@font/poppins_medium</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:textColor">@color/texte_chip</item>
-    </style>
-
     <!-- Petit badge en forme de pilule (risque, statut) -->
     <style name="Badge">
         <item name="android:layout_width">wrap_content</item>
@@ -326,6 +301,6 @@
         <item name="android:fontFamily">@font/poppins_semibold</item>
         <item name="android:textSize">11sp</item>
         <item name="android:letterSpacing">0.04</item>
-        <item name="android:background">@drawable/bg_badge</item>
+        <item name="android:background">@drawable/badge_risque</item>
     </style>
 </resources>
